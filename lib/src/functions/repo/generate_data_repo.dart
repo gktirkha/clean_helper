@@ -1,6 +1,7 @@
 import 'dart:io';
 
 import '../shared/camel_case.dart';
+import '../shared/entity_type.dart';
 import '../shared/pascal_case.dart';
 import '../shared/write_file.dart';
 import '../../templates/data_repo_template.dart';
@@ -8,7 +9,8 @@ import '../../templates/data_repo_template.dart';
 void generateDataRepo(
   String dataDir,
   String repoName,
-  String utilsImport, {
+  String utilsImport,
+  EntityType type, {
   bool addSample = false,
 }) {
   final className = pascalCase(repoName);
@@ -28,6 +30,7 @@ void generateDataRepo(
       dataSourceField,
       repoName,
       utilsImport,
+      type,
       addSample: addSample,
     ),
   );

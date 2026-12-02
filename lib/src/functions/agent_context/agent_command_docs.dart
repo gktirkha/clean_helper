@@ -34,13 +34,18 @@ const agentCommandDocs = <AgentCommandDoc>[
     whenToUse: 'Whenever a feature needs data.',
     details: '''
 - `--add-sample` adds sample `get` / `post` methods at every layer.
+- `clean-helper.entity_type` shapes the entity: `implements` (abstract
+  entity, models implement it), `mapping` (models map with `toEntity()`) or
+  `domain` (freezed entity with `fromJson`, no models).
 - The REST datasource and API paths need the network module; `--no-rest`
   skips them.''',
   ),
   (
     name: 'add-entity',
     usage: 'clean-helper add-entity <feature|core> <entity_name> [folder]',
-    summary: 'Adds a domain entity and the freezed model implementing it.',
+    summary:
+        'Adds a domain entity and its freezed model, shaped by '
+        '`clean-helper.entity_type`.',
     whenToUse:
         'For a domain type not tied to one repository. Use `core` only '
         'for infrastructure types; business types go in a feature or '

@@ -23,6 +23,13 @@ clean-helper:
   ## here switch into one of them (pick with --scope=<folder name>).
 $monoRepoApps
 
+  ## How domain entities relate to data models (add-repo, add-entity).
+  ## implements: abstract entity; the freezed model implements it.
+  ## mapping: freezed entity; the freezed JSON model maps to it with toEntity().
+  ## domain: freezed entity with fromJson; no model, Retrofit parses the entity.
+  ## Default: implements.
+  entity_type: implements
+
   ## Workspace packages and the folder they live in.
   foundation:
     ## Folder the packages are created in and looked up from, relative to the

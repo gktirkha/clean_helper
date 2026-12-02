@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../shared/entity_type.dart';
 import '../shared/pascal_case.dart';
 import '../shared/write_file.dart';
 import '../../templates/rest_data_source_template.dart';
@@ -8,7 +9,8 @@ void generateRestDataSource(
   String dataDir,
   String feature,
   String repoName,
-  String utilsImport, {
+  String utilsImport,
+  EntityType type, {
   String callAdapter = 'RetrofitCallAdapter',
   bool addSample = false,
 }) {
@@ -28,6 +30,7 @@ void generateRestDataSource(
       feature,
       repoName,
       utilsImport,
+      type,
       callAdapter: callAdapter,
       addSample: addSample,
     ),

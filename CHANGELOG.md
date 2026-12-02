@@ -1,3 +1,13 @@
+## 3.5.0
+
+- **New `entity_type` config** (`clean-helper.entity_type`) chooses how entities relate to data models in `add-repo` and `add-entity`:
+  - `implements` (default, as before): abstract entity; the freezed model implements it.
+  - `mapping`: freezed entity; the freezed JSON model has a `toEntity()` extension, and the sample repository maps with `.map((model) => model.toEntity())`.
+  - `domain`: freezed entity with `fromJson` in `domain/`; no model, and the datasources (Retrofit) return the entity directly.
+- `add-config`, the README sample and `list-mono-repo-apps` include the key.
+- **Repositories are `@LazySingleton(as: <R>Repository)`** instead of `@Singleton`, so they're only created when first used. Existing repositories are unchanged.
+- **`init` removes `flutter create`'s `test/widget_test.dart`**, which tests the replaced `MyApp` and failed to analyze. It's only removed while it still references `MyApp()`.
+
 ## 3.4.0
 
 - **Shorter, rule-first AI context.** `add-agent-context` now writes only what an agent needs. `rules.md` adds clean layers (`presentation → domain ← data`, only another module's `domain/` across modules, domain code in the lowest module that owns the data), data sub-folders and datasource naming, shared-module rules, package layering (foundation depends on no workspace package, core only on foundation), blocs (not cubits, one `on<Event>` with `when`) and freezed value types. `architecture.md` only says where code goes. The README and command docs are a line per command. Rerun with `--overwrite` to refresh them.

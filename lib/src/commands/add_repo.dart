@@ -13,6 +13,7 @@ import '../functions/repo/generate_rest_data_source.dart';
 import '../functions/repo/generate_use_cases.dart';
 import '../functions/shared/abort.dart';
 import '../functions/shared/ensure_pubspec.dart';
+import '../functions/shared/entity_type.dart';
 import '../functions/shared/resolve_call_adapter_name.dart';
 import '../functions/shared/resolve_utils_package.dart';
 
@@ -49,21 +50,30 @@ void addRepo(
 
   stdout.writeln('🚀 Generating data layer: feature=$feature, repo=$repoName');
 
-  generateEntityFile(entitiesDir, repoName);
+  final type = resolveEntityType();
+  generateEntityFile(entitiesDir, repoName, type);
   generateDomainRepo(domainDir, repoName, utilsImport, addSample: addSample);
-  generateDataSourceBase(dataDir, repoName, utilsImport, addSample: addSample);
+  generateDataSourceBase(
+    dataDir,
+    repoName,
+    utilsImport,
+    type,
+    addSample: addSample,
+  );
 
   if (addSample) {
     generateUseCases(feature, repoName, utilsImport);
     generateRequestModel(dataDir, repoName);
-    generateResponseModel(dataDir, repoName);
+    if (type != EntityType.domain) {
+      generateResponseModel(dataDir, repoName, type);
+    }
   } else {
     stdout.writeln(
       '  ⏭  Skipping request/response models (--add-sample not set).',
     );
   }
 
-  generateDataRepo(dataDir, repoName, utilsImport, addSample: addSample);
+  generateDataRepo(dataDir, repoName, utilsImport, type, addSample: addSample);
 
   if (generateRest) {
     generateApiPaths(dataDir, feature, repoName);
@@ -72,6 +82,7 @@ void addRepo(
       feature,
       repoName,
       utilsImport,
+      type,
       callAdapter: resolveCallAdapterName(),
       addSample: addSample,
     );

@@ -44,7 +44,7 @@ Every feature, shared module and workspace package:
 - Across modules and packages, import only their `domain/`, never their
   `data/` (presentation may also reuse shared `presentation/` widgets).
 - Register implementations against their domain interface
-  (`@Singleton(as: FooRepository)`), so only DI and `lib/app/` name `data/`
+  (`@LazySingleton(as: FooRepository)`), so only DI and `lib/app/` name `data/`
   classes. Tests may import `data/` for fakes.
 - Domain code goes in the lowest module that owns the data: packages hold
   reusable use cases; a feature has `domain/` only for app-specific logic.

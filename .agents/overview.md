@@ -51,6 +51,7 @@ Global flags, declared on `CleanHelperRunner` and handled in its `runCommand` ov
 |---|---|---|
 | `version` | `loadPackageConfigs()` (root) and `checkVersionMismatch()` — **after** the monorepo directory change, once `syncAppToolVersion()` has copied the root's value into the app | `rootToolVersionConfig` |
 | `mono_repo_apps` | `readMonoRepoApps()` | — |
+| `entity_type` | `loadPackageConfigs()` | `entityTypeConfig` (resolved by `resolveEntityType()` → `EntityType.implements` / `mapping` / `domain`; default `implements`, unknown values abort); used by `add-repo` and `add-entity` |
 | `foundation.dir` | `loadPackageConfigs()` | `packagesDirConfig` (resolved by `resolvePackagesDir()`, default `foundation`) |
 | `foundation.<key>.create` (each package) | `loadPackageConfigs()` | `packageCreateConfig` (also in the `PackageConfig` when `name`/`import` is set) |
 | `foundation.utils.{name,import,create}` | `loadPackageConfigs()` | `utilsPackageConfig` |
@@ -94,7 +95,7 @@ bin/clean_helper.dart → CleanHelperRunner.run(args)
 1. `ensurePubspec()`; `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveSlangSettings()`
 2. `fvmUse()` — skipped in a monorepo app
 3. `generateAnalysisOptions()`, `runFlutterPubGet()`
-4. `createDirectories()` — empty app folders, including the home feature's
+4. `createDirectories()` — empty app folders, including the home feature's `data/` and `domain/`; then `removeDefaultWidgetTest()` — deletes `flutter create`'s `test/widget_test.dart` while it still references `MyApp()`
 5. `generateFlutterGenFiles()` — `build.yaml`, `assets/colors/colors.xml`
 6. `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()` — each only when its `create` is true
 7. `addPackagesWorkspace(created)` — lists the created packages under `workspace:`; adds nothing when none are created

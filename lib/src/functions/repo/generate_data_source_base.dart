@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../shared/entity_type.dart';
 import '../shared/pascal_case.dart';
 import '../shared/write_file.dart';
 import '../../templates/data_source_base_template.dart';
@@ -7,7 +8,8 @@ import '../../templates/data_source_base_template.dart';
 void generateDataSourceBase(
   String dataDir,
   String repoName,
-  String utilsImport, {
+  String utilsImport,
+  EntityType type, {
   bool addSample = false,
 }) {
   final className = pascalCase(repoName);
@@ -19,6 +21,7 @@ void generateDataSourceBase(
       className,
       repoName,
       utilsImport,
+      type,
       addSample: addSample,
     ),
   );

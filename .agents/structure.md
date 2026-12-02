@@ -66,6 +66,7 @@ clean_helper/
 | `read_clean_helper_fields.dart` | `readCleanHelperFields(path)` | Scalar children of `clean-helper.<path…>` |
 | `read_package_config.dart` | `readPackageConfig(key)` | `foundation.<key>` → `PackageConfig?` |
 | `resolve_utils_package.dart` | `resolveUtilsPackage()` | Configured utils package or `<app>_utils` |
+| `entity_type.dart` | `EntityType` enum, `resolveEntityType()` | `clean-helper.entity_type` → `implements` (default) / `mapping` / `domain` |
 | `resolve_localization_package.dart` | `resolveLocalizationPackage()` | Configured localization package or `<app>_localization` |
 | `resolve_router_package.dart` | `resolveRouterPackage()` | Configured router package or `clean_router` |
 | `resolve_slang_settings.dart` | `resolveSlangSettings()` | slang defaults + `slangSettingsConfig` |
@@ -103,6 +104,7 @@ clean_helper/
 |---|---|
 | `generate_analysis_options.dart` | `generateAnalysisOptions()` — full rules, or an include of the root's with `use_root_analysis` in a monorepo app; via `writeAnalysisOptions` |
 | `run_flutter_pub_get.dart` | `runFlutterPubGet()` |
+| `remove_default_widget_test.dart` | `removeDefaultWidgetTest()` — deletes `test/widget_test.dart` while it still references `MyApp()` |
 | `create_directories.dart` | `createDirectories()` — empty app folders; with `scaffold_package.dart`, the only places allowed to call `Directory.createSync` |
 | `generate_flutter_gen_files.dart` | `generateFlutterGenFiles()` |
 | `scaffold_package.dart` | `scaffoldPackage(package, {required parentDir})` — creates `parentDir`, `flutter create --template package --no-pub`, delete unused scaffold files, write an including `analysis_options.yaml` |

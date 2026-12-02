@@ -7,6 +7,7 @@ import '../functions/init/add_packages_workspace.dart';
 import '../functions/init/add_flutter_assets_to_pubspec.dart';
 import '../functions/init/generate_analysis_options.dart';
 import '../functions/init/create_directories.dart';
+import '../functions/init/remove_default_widget_test.dart';
 import '../functions/init/generate_clean_router_package.dart';
 import '../functions/init/generate_core_files.dart';
 import '../functions/init/generate_flutter_gen_files.dart';
@@ -64,6 +65,7 @@ Future<void> runInit({
   generateAnalysisOptions();
   runFlutterPubGet();
   createDirectories();
+  removeDefaultWidgetTest();
   generateFlutterGenFiles();
   if (router.create) {
     generateCleanRouterPackage(router, parentDir: packagesDir);

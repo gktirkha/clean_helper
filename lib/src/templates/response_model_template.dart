@@ -1,17 +1,16 @@
-String responseModelTemplate(String className, String repoName) =>
-    '''
-import 'package:freezed_annotation/freezed_annotation.dart';
+import '../functions/shared/entity_type.dart';
+import 'model_template.dart';
 
-import '../../../domain/entities/${repoName}_entity.dart';
-
-part '${repoName}_response_model.freezed.dart';
-part '${repoName}_response_model.g.dart';
-
-@freezed
-sealed class ${className}ResponseModel with _\$${className}ResponseModel implements ${className}Entity {
-  const factory ${className}ResponseModel() = _${className}ResponseModel;
-
-  factory ${className}ResponseModel.fromJson(Map<String, dynamic> json) =>
-      _\$${className}ResponseModelFromJson(json);
-}
-''';
+/// The `add-repo --add-sample` response model (`<Repo>ResponseModel` in
+/// `data/models/response/`). Not used with [EntityType.domain].
+String responseModelTemplate(
+  String className,
+  String repoName,
+  EntityType type,
+) => modelTemplate(
+  className,
+  '${repoName}_response_model',
+  '../../../domain/entities/${repoName}_entity.dart',
+  type,
+  suffix: 'ResponseModel',
+);

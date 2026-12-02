@@ -16,7 +16,7 @@ Run once, in a project fresh from `flutter create`. The network package and home
 `ensurePubspec()` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `clean_router`, `<app>_theme`, all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
 
 1. `fvmUse()` (skipped in a monorepo app), `generateAnalysisOptions()`, `runFlutterPubGet()`
-2. `createDirectories()`, `generateFlutterGenFiles()`
+2. `createDirectories()`, `removeDefaultWidgetTest()` (deletes `test/widget_test.dart` only while it still references `MyApp()`), `generateFlutterGenFiles()`
 3. The packages with `create: true`: `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()`, then `addPackagesWorkspace()` for those created — no `workspace:` key if none are
 4. The app: `generateCoreFiles()`, `createFeatureStructure()` for `home` (with `withDi`)
 5. `installDependencies()`, `updateGitignore()`, `addFlutterAssetsToPubSpec()`

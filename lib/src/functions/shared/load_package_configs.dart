@@ -43,6 +43,7 @@ void loadPackageConfigs() {
 
   final root = readCleanHelperFields([]);
   rootToolVersionConfig = root['version'];
+  entityTypeConfig = root['entity_type'];
 
   overwriteAnalysisOptionsConfig =
       (readCleanHelperFields(['foundation'])['overwrite_analysis_options'] ??

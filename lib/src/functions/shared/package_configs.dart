@@ -87,3 +87,7 @@ String? monoRepoAppPath;
 /// workspace root in a monorepo), set by [loadPackageConfigs]. In a
 /// monorepo app, [syncAppToolVersion] copies it into the app's pubspec.
 String? rootToolVersionConfig;
+
+/// `clean-helper.entity_type`, set by [loadPackageConfigs]. Null means
+/// `implements`; see [resolveEntityType].
+String? entityTypeConfig;

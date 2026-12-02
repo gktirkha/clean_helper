@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../functions/shared/entity_type.dart';
 import '../functions/shared/abort.dart';
 import '../functions/shared/load_package_configs.dart';
 import '../functions/shared/package_configs.dart';
@@ -79,6 +80,10 @@ void listMonoRepoApps() {
   );
   stdout.writeln('    auth_interceptor:  $networkAuthInterceptorConfig');
 
+  stdout.writeln(
+    '  entity_type: ${resolveEntityType().name}'
+    '${entityTypeConfig == null ? ' (default)' : ''}',
+  );
   stdout.writeln(
     '  overwrite_analysis_options: $overwriteAnalysisOptionsConfig'
     '${overwriteAnalysisOptionsConfig ? ' (default)' : ''}',

@@ -6,6 +6,7 @@ import '../functions/init/run_build_runner.dart';
 import '../functions/init/run_dart_format.dart';
 import '../functions/shared/abort.dart';
 import '../functions/shared/ensure_pubspec.dart';
+import '../functions/shared/entity_type.dart';
 
 void addEntity(List<String> args, {bool runBuildRunnerAfter = true}) {
   ensurePubspec();
@@ -36,8 +37,15 @@ void addEntity(List<String> args, {bool runBuildRunnerAfter = true}) {
       ? '../../../domain/entities/${entityName}_entity.dart'
       : '../../domain/entities/${entityName}_entity.dart';
 
-  generateEntityFile(entityDir, entityName);
-  generateModelFile(modelDir, entityName, entityToModelImport);
+  final type = resolveEntityType();
+  generateEntityFile(entityDir, entityName, type);
+  if (type == EntityType.domain) {
+    stdout.writeln(
+      '  ⏭  No model (entity_type: domain): the entity is parsed directly.',
+    );
+  } else {
+    generateModelFile(modelDir, entityName, entityToModelImport, type);
+  }
   runDartFormat();
   if (runBuildRunnerAfter) runBuildRunner();
 

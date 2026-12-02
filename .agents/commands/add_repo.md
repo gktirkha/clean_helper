@@ -26,11 +26,11 @@ Feature scope only; use `add-entity core …` for core models. Both names are lo
 lib/features/<f>/domain/entities/<r>_entity.dart                  always
 lib/features/<f>/domain/repositories/<r>_repository.dart           always (empty interface without --add-sample)
 lib/features/<f>/data/datasources/<r>_data_source_base.dart        always (empty interface without --add-sample)
-lib/features/<f>/data/repositories/<r>_repository_impl.dart        always — @Singleton(as: <R>Repository)
+lib/features/<f>/data/repositories/<r>_repository_impl.dart        always — @LazySingleton(as: <R>Repository)
 lib/features/<f>/domain/params/{get,post}_<r>_params.dart          --add-sample
 lib/features/<f>/domain/use_cases/{get,post}_<r>_use_case.dart     --add-sample
 lib/features/<f>/data/models/requests/<r>_request_model.dart       --add-sample — @JsonSerializable
-lib/features/<f>/data/models/response/<r>_response_model.dart      --add-sample — @freezed, implements <R>Entity
+lib/features/<f>/data/models/response/<r>_response_model.dart      --add-sample, not with entity_type: domain — modelTemplate(suffix: 'ResponseModel')
 lib/features/<f>/data/constants/<f>_api_paths.dart                 REST — static const <camelRepo> = '/api/<kebab-feature>/'
 lib/features/<f>/data/datasources/rest_<r>_data_source.dart        REST — @RestApi(callAdapter: …), @Injectable(as: <R>DataSourceBase)
 ```
@@ -60,3 +60,11 @@ lib/features/<f>/data/datasources/rest_<r>_data_source.dart        REST — @Res
 ## API paths
 
 `generateApiPaths` writes `<f>_api_paths.dart` for the first repo in a feature. For later repos it adds `static const String <camelRepo> = '/api/<kebab-feature>/';` before the class's closing brace, and skips the change if the constant is already there.
+
+## `entity_type`
+
+`resolveEntityType()` is passed to `generateEntityFile`, `generateDataSourceBase`, `generateResponseModel`, `generateDataRepo` and `generateRestDataSource`:
+
+- `implements`: the datasources return `<R>ResponseModel`, which implements the entity; the repository returns the datasource's `TaskEither` as-is (covariant).
+- `mapping`: the datasources return `<R>ResponseModel`; the repository imports the response model (for its extension) and appends `.map((model) => model.toEntity())`.
+- `domain`: no response model; the datasource base and the Retrofit datasource return `TaskEither<Failure, <R>Entity>` and import the entity, which Retrofit parses through its `fromJson`.

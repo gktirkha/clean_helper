@@ -182,7 +182,7 @@ lib/features/<f>/
 |---|---|
 | Feature bloc | `@injectable` — a factory, because `BlocProvider` closes the bloc on dispose and a singleton would come back closed |
 | Feature router, navigation impl | `@lazySingleton` / `@LazySingleton(as: …)` |
-| Repository impl | `@Singleton(as: <R>Repository)` |
+| Repository impl | `@LazySingleton(as: <R>Repository)` |
 | REST datasource | `@Injectable(as: <R>DataSourceBase)` with a `@factoryMethod` factory |
 | `NetworkConfigModule`, `CoreModule`, `AppModule`, utils / network package modules | `@module` |
 
