@@ -29,7 +29,8 @@ String restDataSourceTemplate(
     if (addSample) "import 'package:fpdart/fpdart.dart';",
     "import 'package:injectable/injectable.dart';",
     "import 'package:retrofit/retrofit.dart';",
-    "import '$utilsImport';",
+    // Failure is only used by the sample methods.
+    if (addSample) "import '$utilsImport';",
   ]);
 
   final factory = '''

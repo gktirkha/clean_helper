@@ -1,3 +1,7 @@
+## 4.0.1
+
+- `add-repo` without `--add-sample` no longer imports the utils package in the REST datasource, where nothing used it.
+
 ## 4.0.0
 
 ### Breaking
