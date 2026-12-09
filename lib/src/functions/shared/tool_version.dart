@@ -1,1 +1,1 @@
-const toolVersion = '3.5.0';
+const toolVersion = '4.0.0';

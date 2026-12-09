@@ -34,11 +34,17 @@ What the templates produce. Keep this in sync when a template changes shape.
 │   │       ├── failures/api_failure.dart          ApiFailure extends Failure (statusCode, ErrorModel?)
 │   │       ├── di/network_config_module.dart      @dev @prod NetworkConfig (+ AuthInterceptor → AppAuthInterceptor)
 │   │       ├── di/test_environment_network_config_module.dart   @test NetworkConfig('http://localhost/')
-│   │       └── interceptors/app_auth_interceptor.dart   auth_interceptor only
+│   │       ├── interceptors/app_auth_interceptor.dart   auth_interceptor only
+│   │       │   — with foundation.network.graphql:
+│   │       ├── di/graphql_config_module.dart          @dev @prod @Named(GraphqlDIKeys.config) NetworkConfig(ApiPaths.graphqlUrl) (+ GraphqlAuthInterceptor → AppGraphqlAuthInterceptor)
+│   │       ├── di/test_environment_graphql_config_module.dart   @test named NetworkConfig('http://localhost/graphql')
+│   │       ├── adapters/app_graphql_call_adapter.dart <GraphqlCallAdapter>: dio_graphql call → TaskEither; GraphQLException → GraphqlFailure, DioException → ApiFailure
+│   │       ├── failures/graphql_failure.dart          GraphqlFailure extends Failure (statusCode, errors, code)
+│   │       └── interceptors/app_graphql_auth_interceptor.dart   auth_interceptor only
 │   ├── features/<feature>/
 │   └── generated/flutter_gen/
 ├── foundation/
-│   ├── clean_router/
+│   ├── <app>_router/
 │   ├── <app>_localization/
 │   ├── <app>_theme/                               <Base>Theme, <Base>ThemeData, AdaptiveColor, ThemeResolver
 │   ├── <app>_network/                             add-network-module
@@ -55,12 +61,14 @@ Names, barrel imports and whether each package is created come from `clean-helpe
 
 ## Workspace packages
 
-### `clean_router` (`foundation.router`)
+### `<app>_router` (`foundation.router`)
 
-Files and classes are named after the package (`<name>` / `<NamePascal>`; defaults shown):
+Files and classes are named after the package (`<name>` / `<NamePascal>`; defaults shown, `<App>` = the app's PascalCase name):
 
-- `lib/src/clean_router_base.dart` — `CleanRouterBase`, the interface for feature routers: `routes`, `refreshStreams`, `redirect(context, state)`, and `priority` (lower wins); `CleanRouterPriority` holds the bands a router picks from: `gate` 0, `shell` 100 (home), `feature` 200 (default), `fallback` 900.
-- `lib/src/clean_router_refresh.dart` — `CleanRouterRefresh`, a `ChangeNotifier` merging every router's `refreshStreams`, used as go_router's `refreshListenable`.
+- `lib/src/<app>_router_base.dart` — `<App>RouterBase`, the interface for feature routers: `routes`, `refreshStreams`, `redirect(context, state)`, and `priority` (lower wins); `<App>RouterPriority` holds the bands a router picks from: `gate` 0, `shell` 100 (home), `feature` 200 (default), `fallback` 900.
+- `lib/src/<app>_router_refresh.dart` — `<App>RouterRefresh`, a `ChangeNotifier` merging every router's `refreshStreams`, used as go_router's `refreshListenable`.
+
+None of these clash with the app's own `<App>Router` (`lib/app/router/<app>_router.dart`) or `<App>RouterModule`.
 
 `<AppPascal>Router` and feature routers use `<RouterPascal>Base` / `<RouterPascal>Refresh`.
 
@@ -125,10 +133,18 @@ lib/src/
 │                                    Dio [AuthInterceptor, DioLens 'api'] + noAuthDio [DioLens 'noAuthDio'] (auth_interceptor),
 │                                    noBaseOptionsDio: Dio() without BaseOptions [DioLens 'noBaseOptionsDio']
 ├── interceptors/auth_interceptor.dart   abstract AuthInterceptor        (auth_interceptor)
-└── utils/retrofit_logger.dart       logs parse errors via dart:developer (name: <app>_network)
+├── utils/retrofit_logger.dart       logs parse errors via dart:developer (name: <app>_network)
+│   — with foundation.network.graphql (separate files, so add-network-module can add them later):
+├── di/<app>_network_graphql_module.dart   @module <NetworkPascal>GraphqlModule: @Named(GraphqlDIKeys.baseOptions) BaseOptions from the
+│                                    @Named(GraphqlDIKeys.config) NetworkConfig; GraphqlLogger as dio_graphql's ParseErrorLogger;
+│                                    @Named(GraphqlDIKeys.dio) Dio [GraphqlAuthInterceptor, DioLens 'graphqlDio'] + noAuthDio (auth_interceptor)
+└── graphql/
+    ├── graphql_di_keys.dart         GraphqlDIKeys: config, baseOptions ('<networkCamel>Graphql…'), dio ('graphqlDio'), noAuthDio (auth_interceptor)
+    ├── graphql_logger.dart          GraphqlLogger
+    └── graphql_auth_interceptor.dart   abstract GraphqlAuthInterceptor extends GqlInterceptor (auth_interceptor)
 ```
 
-The app supplies what the package can't: `NetworkConfig` (base URL, `User-Agent`) and, with `auth_interceptor`, an `AuthInterceptor` subclass, both from `lib/core/network/di/network_config_module.dart`. Errors are handled in the app, by its call adapter.
+The app supplies what the package can't: `NetworkConfig` (base URL, `User-Agent`) and, with `auth_interceptor`, an `AuthInterceptor` subclass, both from `lib/core/network/di/network_config_module.dart` — and, with `graphql`, the named GraphQL `NetworkConfig` and a `GraphqlAuthInterceptor` subclass from `graphql_config_module.dart`. Errors are handled in the app, by its call adapters. With `graphql` the package depends on `dio_graphql`.
 
 ---
 
@@ -167,7 +183,7 @@ lib/features/<f>/
 │   └── use_cases/{get,post}_<r>_use_case.dart   --add-sample
 └── data/
     ├── constants/<f>_api_paths.dart         REST
-    ├── datasources/<r>_data_source_base.dart, rest_<r>_data_source.dart (REST)
+    ├── datasources/<r>_data_source_base.dart, rest_<r>_data_source.dart (REST) or gql_<r>_data_source.dart (GraphQL)
     ├── models/requests/<r>_request_model.dart, models/response/<r>_response_model.dart   --add-sample
     └── repositories/<r>_repository_impl.dart
 ```
@@ -184,9 +200,10 @@ lib/features/<f>/
 | Feature router, navigation impl | `@lazySingleton` / `@LazySingleton(as: …)` |
 | Repository impl | `@LazySingleton(as: <R>Repository)` |
 | REST datasource | `@Injectable(as: <R>DataSourceBase)` with a `@factoryMethod` factory |
+| GraphQL datasource | same; its factory takes `@Named(GraphqlDIKeys.dio) Dio` |
 | `NetworkConfigModule`, `CoreModule`, `AppModule`, utils / network package modules | `@module` |
 
-`ParseErrorLogger` is registered once, as `RetrofitLogger`, by the network package's module (`@LazySingleton(as: ParseErrorLogger)`), so REST datasources can take it from DI.
+`ParseErrorLogger` is registered once, as `RetrofitLogger`, by the network package's module (`@LazySingleton(as: ParseErrorLogger)`), so REST datasources can take it from DI. dio_graphql's own `ParseErrorLogger` (a different type) is registered as `GraphqlLogger` by the GraphQL module.
 
 
 ### Environments
@@ -225,7 +242,9 @@ retrofit_generator still emits `_setStreamType<Either<Failure, T>>` in `.g.dart`
 | `Dio`, `RetrofitLogger` | network package | see `<app>_network` above |
 | `DioLens.init` | `app/init_service.dart` | Added by `add-network-module` after `Bloc.observer`, with the DI navigator key and `themeMode: .system` |
 | call adapter | app, `core/network/adapters/app_call_adapter.dart` | class from `foundation.network.call_adapter_name` (default `AppCallAdapter`); logs the error, returns the `Failure` as-is, wraps other errors, turns `DioException` into `ApiFailure` with the message from `ErrorModel` |
-| `<F>ApiPaths` | `features/<f>/data/constants/` | `static const <camelRepo> = '/api/<kebab-feature>/'` |
+| `<F>ApiPaths` | `features/<f>/data/constants/` | `static const <camelRepo> = '/api/<kebab-feature>/'` (REST only) |
+| GraphQL client | `graphql` only | Separate `@Named(GraphqlDIKeys.dio)` Dio (base URL `ApiPaths.graphqlUrl`), `GraphqlAuthInterceptor` (HTTP 401 or `UNAUTHENTICATED` → one shared refresh, one retry via `noAuthDio`), `<GraphqlCallAdapter>` (`graphql_call_adapter_name`, default `AppGraphqlCallAdapter`) |
+| `Gql<R>DataSource` | `features/<f>/data/datasources/` | `@GraphQLApi(callAdapter: …)`; sample `@Query('<camelRepo>')` / `@Mutation('<camelRepo>')` |
 
 The REST datasource imports the call adapter from `../../../../core/network/adapters/app_call_adapter.dart`, and `Failure` from the utils import.
 

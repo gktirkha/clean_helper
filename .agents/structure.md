@@ -36,7 +36,7 @@ clean_helper/
 | `add_melos_config.dart` | `addMelosConfig()` — skips `ensurePubspec()` | `add-melos-config` |
 | `add_agent_context.dart` | `addAgentContext()` — skips `ensurePubspec()` | `add-agent-context` |
 | `add_network_module.dart` | `addNetworkModule({runBuildRunnerAfter})` | `add-network-module` |
-| `add_repo.dart` | `addRepo(args, {runBuildRunnerAfter, noRest, addSample})` | `add-repo` |
+| `add_repo.dart` | `addRepo(args, {runBuildRunnerAfter, noDataSource, rest, gql, addSample})` | `add-repo` |
 | `bootstrap.dart` | `runBootstrapCommand()` (async) | `bootstrap` |
 | `build_runner.dart` | `runBuildRunnerCommand(args)` | `build-runner` |
 | `generate_localizations.dart` | `runGenerateLocalizationsCommand()` | `generate-localizations` |
@@ -62,13 +62,14 @@ clean_helper/
 | `sort_imports.dart` | `sortImports(imports)` | Join import directives alphabetically |
 | `ensure_pubspec.dart` | `ensurePubspec()` | First call of every command: config → monorepo → version check |
 | `load_package_configs.dart` | `loadPackageConfigs()` | Fill the config globals from the starting-directory pubspec |
-| `package_configs.dart` | `PackageConfig` typedef `(name, import, create)`; `packageConfigsLoaded`, `packagesDirConfig`, `packageCreateConfig`, `overwriteAnalysisOptionsConfig`, `networkModuleNameConfig`, `networkAuthInterceptorConfig`, `useRootAnalysisConfig`, `monoRepoAppPath`, `utilsPackageConfig`, `networkPackageConfig`, `localizationPackageConfig`, `routerPackageConfig`, `utilsModuleNameConfig`, `callAdapterNameConfig`, `themePackageConfig`, `slangSettingsConfig` | Config globals |
+| `package_configs.dart` | `PackageConfig` typedef `(name, import, create)`; `packageConfigsLoaded`, `packagesDirConfig`, `packageCreateConfig`, `overwriteAnalysisOptionsConfig`, `networkModuleNameConfig`, `networkAuthInterceptorConfig`, `networkGraphqlConfig`, `graphqlCallAdapterNameConfig`, `defaultDataSourceConfig`, `useRootAnalysisConfig`, `monoRepoAppPath`, `utilsPackageConfig`, `networkPackageConfig`, `localizationPackageConfig`, `routerPackageConfig`, `utilsModuleNameConfig`, `callAdapterNameConfig`, `themePackageConfig`, `slangSettingsConfig` | Config globals |
 | `read_clean_helper_fields.dart` | `readCleanHelperFields(path)` | Scalar children of `clean-helper.<path…>` |
 | `read_package_config.dart` | `readPackageConfig(key)` | `foundation.<key>` → `PackageConfig?` |
 | `resolve_utils_package.dart` | `resolveUtilsPackage()` | Configured utils package or `<app>_utils` |
 | `entity_type.dart` | `EntityType` enum, `resolveEntityType()` | `clean-helper.entity_type` → `implements` (default) / `mapping` / `domain` |
+| `data_source_type.dart` | `DataSourceType` enum, `resolveDataSource({rest, gql})` | `--rest` / `--gql`, else `clean-helper.default_data_source` → `rest` (default) / `gql` |
 | `resolve_localization_package.dart` | `resolveLocalizationPackage()` | Configured localization package or `<app>_localization` |
-| `resolve_router_package.dart` | `resolveRouterPackage()` | Configured router package or `clean_router` |
+| `resolve_router_package.dart` | `resolveRouterPackage()` | Configured router package or `<app>_router` |
 | `resolve_slang_settings.dart` | `resolveSlangSettings()` | slang defaults + `slangSettingsConfig` |
 | `resolve_theme_package.dart` | `resolveThemePackage()` | Configured theme package or `<app>_theme` |
 | `theme_base.dart` | `themeBase(theme)` | Theme package name without `_theme` — the `<Base>` of its classes and files |
@@ -76,6 +77,7 @@ clean_helper/
 | `resolve_network_module_name.dart` | `resolveNetworkModuleName(network)` | `module_name` ?? `<NetworkPascal>Module` |
 | `resolve_utils_module_name.dart` | `resolveUtilsModuleName(utils)` | `module_name` ?? `<UtilsPascal>Module` |
 | `resolve_call_adapter_name.dart` | `resolveCallAdapterName()` | `foundation.network.call_adapter_name` ?? `AppCallAdapter` |
+| `resolve_graphql_call_adapter_name.dart` | `resolveGraphqlCallAdapterName()` | `foundation.network.graphql_call_adapter_name` ?? `AppGraphqlCallAdapter` |
 | `write_package_analysis_options.dart` | `writePackageAnalysisOptions(packageDirs)` | Each existing package's `include:` file (current project's or root's rules), via `writeAnalysisOptions` |
 | `write_analysis_options.dart` | `writeAnalysisOptions(path, content)` | `overwriteFile` or, with `overwrite_analysis_options: false`, `writeFile` |
 | `app_router_module_path.dart` | `appRouterModulePath()` | `lib/app/router/<app>_router_module.dart` for the current app |
@@ -112,7 +114,8 @@ clean_helper/
 | `generate_localization_package.dart` | `generateLocalizationPackage(localization, slangSettings, {required parentDir})` |
 | `generate_utils_package.dart` | `generateUtilsPackage(utils, {moduleName, required parentDir})` |
 | `generate_theme_package.dart` | `generateThemePackage(theme, {required parentDir})` |
-| `generate_network_package.dart` | `generateNetworkPackage(network, {moduleName, auth, parentDir})` |
+| `generate_network_package.dart` | `generateNetworkPackage(network, {moduleName, auth, parentDir, graphql})` |
+| `generate_network_graphql_files.dart` | `generateNetworkGraphqlFiles(network, {moduleName, auth, parentDir})` — the package's GraphQL Dio module, `GraphqlDIKeys`, `GraphqlLogger`, `GraphqlAuthInterceptor` |
 | `patch_package_pubspec.dart` | `patchPackagePubspec(packagePath, pubspecTail)` |
 | `add_packages_workspace.dart` | `addPackagesWorkspace(packagePaths)` — no-op for an empty list; then `warnStaleWorkspaceEntries` |
 | `warn_stale_workspace_entries.dart` | `warnStaleWorkspaceEntries(pubspec)` — warns about `workspace:` paths without a `pubspec.yaml` |
@@ -139,6 +142,7 @@ clean_helper/
 | `generate_data_source_base.dart` | `generateDataSourceBase(dataDir, name, utilsImport, {addSample})` |
 | `generate_data_repo.dart` | `generateDataRepo(dataDir, name, utilsImport, {addSample})` |
 | `generate_rest_data_source.dart` | `generateRestDataSource(dataDir, feature, name, utilsImport, {callAdapter, addSample})` |
+| `generate_gql_data_source.dart` | `generateGqlDataSource(dataDir, name, utilsImport, networkImport, type, {callAdapter, addSample})` |
 | `generate_use_cases.dart` | `generateUseCases(feature, name, utilsImport)` |
 | `generate_api_paths.dart` | `generateApiPaths(dataDir, feature, name)` |
 | `generate_request_model.dart` / `generate_response_model.dart` | request/response models |
@@ -148,7 +152,7 @@ clean_helper/
 | Folder | Files → functions |
 |---|---|
 | `entity/` | `generateEntityFile(dir, name)`, `generateModelFile(dir, name, entityImport)` |
-| `add_network_module/` | `generateNetworkAppFiles(networkImport, utilsImport, {callAdapterName, auth})`, `installNetworkDependencies(networkName)`, `patchDiInitializer(packageImport, packageModule)`, `patchDioLensInit()` |
+| `add_network_module/` | `generateNetworkAppFiles(networkImport, utilsImport, {callAdapterName, auth})`, `generateGraphqlAppFiles(networkImport, utilsImport, {callAdapterName, auth})`, `addGraphqlToNetworkPackage(network, {moduleName, auth, parentDir})`, `installNetworkDependencies(networkName, {graphql})`, `patchDiInitializer(packageImport, packageModule)`, `patchDioLensInit()` |
 | `remove_feature/` | `deleteFeatureFiles(feature)`, `unpatchRouterModule(feature)` |
 | `build_runner/` | `runBuildRunnerBuild()`, `runBuildRunnerClean()` |
 | `config/` | `addConfigToPubspec()`, `findMonoRepoApps()` |
@@ -166,10 +170,10 @@ Each file is `<name>_template.dart` → `<name>Template(...)`.
 |---|---|
 | App skeleton | `main_dart`, `main_app_dart`, `bootstrap_dart`, `init_service`, `di_container`, `di_initializer`, `app_module`, `core_module`, `test_environment_core_module`, `app_theme`, `app_go_router`, `app_go_router_redirect`, `app_router_module_build` (via `buildRouterModule`), `architecture_test`, `test_di` |
 | Feature | `feature_routes`, `feature_navigation`, `feature_navigation_impl`, `feature_router`, `feature_page`, `feature_page_provider`, `feature_bloc`, `feature_event`, `feature_state`, `feature_module` |
-| Repo | `domain_repo`, `data_source_base`, `data_repo`, `rest_data_source`, `feature_api_paths`, `request_model`, `response_model`, `get_use_case`, `post_use_case`, `get_use_case_params`, `post_use_case_params` |
+| Repo | `domain_repo`, `data_source_base`, `data_repo`, `rest_data_source`, `gql_data_source`, `feature_api_paths`, `request_model`, `response_model`, `get_use_case`, `post_use_case`, `get_use_case_params`, `post_use_case_params` |
 | Entity | `entity`, `model` |
-| Network package | `network_lib_export`, `network_pubspec_tail`, `network_package_module`, `network_config`, `network_di_keys`, `retrofit_logger`, `auth_interceptor` |
-| App network files | `core_api_paths`, `error_model`, `api_failure`, `app_call_adapter`, `network_config_module`, `test_environment_network_config_module`, `app_auth_interceptor`, `dio_lens_init` |
+| Network package | `network_lib_export`, `network_pubspec_tail`, `network_package_module`, `network_config`, `network_di_keys`, `retrofit_logger`, `auth_interceptor`; GraphQL: `network_graphql_module`, `graphql_di_keys`, `graphql_logger`, `graphql_auth_interceptor` |
+| App network files | `core_api_paths` (+ `graphqlUrlConstant`), `error_model`, `api_failure`, `app_call_adapter`, `network_config_module`, `test_environment_network_config_module`, `app_auth_interceptor`, `dio_lens_init`; GraphQL: `graphql_config_module`, `test_environment_graphql_config_module`, `app_graphql_call_adapter`, `graphql_failure`, `app_graphql_auth_interceptor` |
 | Utils package | `utils_lib_export`, `utils_pubspec_tail`, `context_utils`, `di_container` (shared with the app), `utils_module`, `micro_package_di_initializer` (shared with the network package), `app_logger`, `app_bloc_observer`, `debounce`, `failure`, `type_definitions`, `get_current_function_name`, `list_to_model_list`, `safe_cast`, `safe_execute`, `safe_execute_task`, `use_case_base` |
 | Localization package | `localization_lib_export`, `localization_pubspec_tail`, `localization_slang_yaml`, `string_extension`, `en_locale` |
 | Theme package | `theme_lib_export`, `theme_pubspec_tail`, `theme_adaptive_color`, `theme_resolver`, `theme_data`, `theme_scope`, `theme_widget`, `theme_material_theme` |
@@ -187,6 +191,15 @@ Templates that take configurable input:
 |---|---|
 | `domain_repo`, `data_source_base`, `data_repo` | `utilsImport`, `addSample` |
 | `rest_data_source` | `utilsImport`, `callAdapter`, `addSample` (imports the app's `adapters/app_call_adapter.dart`) |
+| `gql_data_source` | `utilsImport`, `networkImport` (`GraphqlDIKeys`), `callAdapter`, `addSample` (imports `adapters/app_graphql_call_adapter.dart`) |
+| `network_graphql_module` | `moduleName`, `auth` |
+| `graphql_di_keys` | `packageName`, `auth` |
+| `graphql_logger` | `packageName` |
+| `graphql_config_module` | `networkImport`, `auth` |
+| `app_graphql_call_adapter` | `className`, `utilsImport` |
+| `graphql_failure` | `utilsImport` |
+| `core_api_paths` | `graphql` |
+| `network_pubspec_tail` | `graphql` |
 | `get_use_case`, `post_use_case` | `utilsImport` |
 | `dio_lens_init` | `indent` |
 | `app_call_adapter` | `className`, `utilsImport` |
@@ -194,7 +207,7 @@ Templates that take configurable input:
 | `retrofit_logger` | `packageName` (the `dart:developer` log name) |
 | `network_package_module` | `moduleName`, `auth` |
 | `network_di_keys` | `packageName` (→ `<networkCamel>BaseOptions`), `auth` |
-| `network_lib_export` | barrel `prefix`, `auth` |
+| `network_lib_export` | barrel `prefix`, `auth`, `graphql` |
 | `network_config_module` | `networkImport`, `auth` |
 | `app_auth_interceptor` | `networkImport` |
 | `di_initializer` | `utilsImport`, `utilsPackageModule` |

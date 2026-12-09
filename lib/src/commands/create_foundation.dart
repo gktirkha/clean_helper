@@ -92,6 +92,7 @@ void createFoundation({String? dir}) {
       moduleName: resolveNetworkModuleName(network),
       auth: networkAuthInterceptorConfig,
       parentDir: parentDir,
+      graphql: networkGraphqlConfig,
     );
   }
 

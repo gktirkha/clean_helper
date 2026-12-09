@@ -13,7 +13,7 @@ Run once, in a project fresh from `flutter create`. The network package and home
 
 ## Sequence
 
-`ensurePubspec()` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `clean_router`, `<app>_theme`, all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
+`ensurePubspec()` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `<app>_router`, `<app>_theme`, all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
 
 1. `fvmUse()` (skipped in a monorepo app), `generateAnalysisOptions()`, `runFlutterPubGet()`
 2. `createDirectories()`, `removeDefaultWidgetTest()` (deletes `test/widget_test.dart` only while it still references `MyApp()`), `generateFlutterGenFiles()`
@@ -43,12 +43,13 @@ See `architecture.md` for the full tree. Key points:
 
 ## Dependencies
 
+- **Network (via `addNetworkModule`):** see `add_network_module.md`; with `foundation.network.graphql`, `dio_graphql` and dev `dio_graphql_generator`
 - **App runtime:** `flutter_bloc`, `go_router`, `get_it`, `injectable`, `freezed_annotation`, `fpdart`, `package_info_plus`, `flutter_svg`, `json_annotation`, `logger`, `material_ui`, `flutter_localizations` (SDK)
 - **App dev:** `build_runner`, `injectable_generator`, `freezed`, `flutter_gen_runner`, `json_serializable`, `path` (architecture test)
 - **App workspace packages:** the router, localization, utils and theme packages — added with `flutter pub add` and no `--path`; pub resolves them from the workspace (the network package comes from `addNetworkModule`)
 - **Utils package:** `flutter_bloc`, `fpdart`, `get_it`, `injectable`, `logger`, `material_ui` (no workspace packages); dev `build_runner`, `injectable_generator`
 - **Localization package:** `slang`, `slang_flutter`
-- **Router package:** `go_router`, `material_ui`
+- **Router package** (`<app>_router` by default): `go_router`, `material_ui`
 - **Theme package:** `material_ui`
 
 ## Notes

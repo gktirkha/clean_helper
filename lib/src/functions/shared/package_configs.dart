@@ -40,6 +40,22 @@ String? networkModuleNameConfig;
 /// an `AppAuthInterceptor`.
 bool networkAuthInterceptorConfig = true;
 
+/// `clean-helper.foundation.network.graphql`, set by [loadPackageConfigs].
+/// True gives the network package a GraphQL Dio (`GraphqlDIKeys`) and the app
+/// dio_graphql, its generator and a GraphQL call adapter. Missing means false.
+bool networkGraphqlConfig = false;
+
+/// `clean-helper.foundation.network.graphql_call_adapter_name`, set by
+/// [loadPackageConfigs]: the dio_graphql call adapter class
+/// `add-network-module` generates and `add-repo` uses. Null means
+/// `AppGraphqlCallAdapter`.
+String? graphqlCallAdapterNameConfig;
+
+/// `clean-helper.default_data_source`, set by [loadPackageConfigs]: the
+/// datasource `add-repo` generates without `--rest` / `--gql`. Null means
+/// `rest`; see [resolveDataSource].
+String? defaultDataSourceConfig;
+
 /// `clean-helper.foundation.localization`, set by [loadPackageConfigs].
 /// Null means the default `<app>_localization` package.
 PackageConfig? localizationPackageConfig;
@@ -49,7 +65,7 @@ PackageConfig? localizationPackageConfig;
 PackageConfig? themePackageConfig;
 
 /// `clean-helper.foundation.router`, set by [loadPackageConfigs].
-/// Null means the default `clean_router` package.
+/// Null means the default `<app>_router` package (see [resolveRouterPackage]).
 PackageConfig? routerPackageConfig;
 
 /// `clean-helper.foundation.utils.module_name`, set by [loadPackageConfigs]:

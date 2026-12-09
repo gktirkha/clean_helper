@@ -1,12 +1,12 @@
 # Command: add-repo
 
-**Entry point:** `lib/src/commands/add_repo.dart` → `addRepo(args, {runBuildRunnerAfter, noRest, addSample})`
-**Runner:** `AddRepoCommand` — flags `--no-rest`, `--add-sample`
+**Entry point:** `lib/src/commands/add_repo.dart` → `addRepo(args, {runBuildRunnerAfter, noDataSource, rest, gql, addSample})`
+**Runner:** `AddRepoCommand` — flags `--rest`, `--gql`, `--no-data-source`, `--add-sample`
 
 ## Usage
 
 ```bash
-clean-helper add-repo <feature> <repo_name> [--add-sample] [--no-rest]
+clean-helper add-repo <feature> <repo_name> [--add-sample] [--rest|--gql|--no-data-source]
 ```
 
 Feature scope only; use `add-entity core …` for core models. Both names are lower-cased.
@@ -16,9 +16,11 @@ Feature scope only; use `add-entity core …` for core models. Both names are lo
 | Value | Source |
 |---|---|
 | `utilsImport` | `resolveUtilsPackage().import` |
-| `hasNetworkModule` | `lib/core/network/di/network_config_module.dart` exists (written by `add-network-module`) |
-| `generateRest` | `!noRest && hasNetworkModule` |
-| call adapter name | `resolveCallAdapterName()` — `foundation.network.call_adapter_name` ?? `AppCallAdapter` |
+| `dataSource` | `resolveDataSource(rest:, gql:)` — the flag, else `clean-helper.default_data_source`, else `rest`; both flags abort |
+| `isSetUp` | REST: `lib/core/network/di/network_config_module.dart` exists; GraphQL: `lib/core/network/di/graphql_config_module.dart` (both written by `add-network-module`, the second only with `foundation.network.graphql`) |
+| `generateRest` / `generateGql` | `!noDataSource && isSetUp` and the matching `dataSource` |
+| call adapter name | REST `resolveCallAdapterName()` (default `AppCallAdapter`); GraphQL `resolveGraphqlCallAdapterName()` (default `AppGraphqlCallAdapter`) |
+| network import | `resolveNetworkPackage().import`, for `GraphqlDIKeys` (GraphQL only) |
 
 ## Output
 
@@ -33,7 +35,10 @@ lib/features/<f>/data/models/requests/<r>_request_model.dart       --add-sample 
 lib/features/<f>/data/models/response/<r>_response_model.dart      --add-sample, not with entity_type: domain — modelTemplate(suffix: 'ResponseModel')
 lib/features/<f>/data/constants/<f>_api_paths.dart                 REST — static const <camelRepo> = '/api/<kebab-feature>/'
 lib/features/<f>/data/datasources/rest_<r>_data_source.dart        REST — @RestApi(callAdapter: …), @Injectable(as: <R>DataSourceBase)
+lib/features/<f>/data/datasources/gql_<r>_data_source.dart         GraphQL — @GraphQLApi(callAdapter: …), @Injectable(as: <R>DataSourceBase)
 ```
+
+`Gql<R>DataSource`'s factory is `factory Gql<R>DataSource(@Named(GraphqlDIKeys.dio) Dio dio, {ParseErrorLogger? errorLogger})` (dio_graphql's `ParseErrorLogger`, registered as `GraphqlLogger`). With `--add-sample`, `get<R>` is `@Query('<camelRepo>')` and `post<R>` `@Mutation('<camelRepo>')`; no API paths are written for GraphQL.
 
 ## Return types (`--add-sample`)
 
@@ -53,8 +58,9 @@ lib/features/<f>/data/datasources/rest_<r>_data_source.dart        REST — @Res
 
 ## Logging
 
-- `--no-rest` → `⏭  Skipping REST datasource and API paths (--no-rest).`
-- No `network_config_module.dart` → a `⚠️` line pointing at `add-network-module`.
+- `--no-data-source` → `⏭  Skipping the datasource (--no-data-source).`
+- REST without `network_config_module.dart` → a `⚠️` line pointing at `add-network-module`.
+- GraphQL without `graphql_config_module.dart` → a `⚠️` line pointing at `foundation.network.graphql` and `add-network-module`.
 - No `--add-sample` → `⏭  Skipping request/response models (--add-sample not set).`
 
 ## API paths
@@ -63,8 +69,8 @@ lib/features/<f>/data/datasources/rest_<r>_data_source.dart        REST — @Res
 
 ## `entity_type`
 
-`resolveEntityType()` is passed to `generateEntityFile`, `generateDataSourceBase`, `generateResponseModel`, `generateDataRepo` and `generateRestDataSource`:
+`resolveEntityType()` is passed to `generateEntityFile`, `generateDataSourceBase`, `generateResponseModel`, `generateDataRepo`, `generateRestDataSource` and `generateGqlDataSource`:
 
 - `implements`: the datasources return `<R>ResponseModel`, which implements the entity; the repository returns the datasource's `TaskEither` as-is (covariant).
 - `mapping`: the datasources return `<R>ResponseModel`; the repository imports the response model (for its extension) and appends `.map((model) => model.toEntity())`.
-- `domain`: no response model; the datasource base and the Retrofit datasource return `TaskEither<Failure, <R>Entity>` and import the entity, which Retrofit parses through its `fromJson`.
+- `domain`: no response model; the datasource base and the Retrofit / dio_graphql datasource return `TaskEither<Failure, <R>Entity>` and import the entity, which Retrofit parses through its `fromJson`.

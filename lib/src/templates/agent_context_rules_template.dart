@@ -54,8 +54,9 @@ Every feature, shared module and workspace package:
 - No loose files in `data/`: group them in sub-folders. The usual ones are
   `datasources/`, `repositories/`, `models/` and `constants/`.
 - Datasources: `<x>_data_source_base.dart` (interface), `rest_…` (Retrofit),
-  `fake_…`, `…_local_data_source.dart` (storage). When a fake exists, tag the
-  real one `@prod` and the fake `@dev` / `@test`.
+  `gql_…` (dio_graphql, on the `@Named(GraphqlDIKeys.dio)` Dio), `fake_…`,
+  `…_local_data_source.dart` (storage). When a fake exists, tag the real one
+  `@prod` and the fake `@dev` / `@test`.
 - `<x>_repository_impl.dart` only combines datasources; it never touches
   Dio, storage or fixtures.
 - Data flows as fpdart `TaskEither<Failure, T>`; don't throw across layers.

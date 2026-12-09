@@ -33,6 +33,8 @@ void loadPackageConfigs() {
   callAdapterNameConfig = network['call_adapter_name'];
   networkAuthInterceptorConfig =
       network['auth_interceptor']?.toLowerCase() != 'false';
+  networkGraphqlConfig = network['graphql']?.toLowerCase() == 'true';
+  graphqlCallAdapterNameConfig = network['graphql_call_adapter_name'];
 
   final utils = readCleanHelperFields(['foundation', 'utils']);
   utilsModuleNameConfig = utils['module_name'];
@@ -44,6 +46,7 @@ void loadPackageConfigs() {
   final root = readCleanHelperFields([]);
   rootToolVersionConfig = root['version'];
   entityTypeConfig = root['entity_type'];
+  defaultDataSourceConfig = root['default_data_source'];
 
   overwriteAnalysisOptionsConfig =
       (readCleanHelperFields(['foundation'])['overwrite_analysis_options'] ??

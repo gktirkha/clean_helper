@@ -22,7 +22,7 @@ Read next:
 | `init` | `runInit({withNetwork, withDi, withTools})` (async; network and home DI by default) | Full scaffold of a new Flutter project; `-n` / `-d` skip network / home DI, `-t` adds `tools/` |
 | `bootstrap` | `runBootstrapCommand()` (async) | `fvm use` → pub get → slang → build_runner |
 | `add-feature <name>` | `addFeature(args, {withDi, runBuildRunnerAfter})` | Feature routes, router, navigation, bloc, page |
-| `add-repo <feature> <name>` | `addRepo(args, {runBuildRunnerAfter, noRest, addSample})` | Data + domain layer for a repository |
+| `add-repo <feature> <name>` | `addRepo(args, {runBuildRunnerAfter, noDataSource, rest, gql, addSample})` | Data + domain layer for a repository; REST or GraphQL datasource |
 | `add-entity <scope> <name> [folder]` | `addEntity(args, {runBuildRunnerAfter})` | Entity + freezed model |
 | `add-network-module` | `addNetworkModule({runBuildRunnerAfter})` | Create the network package and wire the app to it |
 | `remove-feature <name>` | `removeFeature(args, {runBuildRunnerAfter})` | Delete a feature, unregister its router |
@@ -31,7 +31,7 @@ Read next:
 | `generate-localizations` | `runGenerateLocalizationsCommand()` | Run slang in `foundation/<localization>` |
 | `generate-tools [--overwrite]` | `generateTools(overwrite:)` | `tools/` scripts |
 | `list-mono-repo-apps` | `listMonoRepoApps()` | Print monorepo apps and resolved config |
-| `create-foundation [--dir]` | `createFoundation(dir:)` | Create the configured utils / localization / router / theme packages (+ network when `foundation.network` is configured) in `<dir>` (default `foundation.dir`, else `foundation`), ignoring `create` |
+| `create-foundation [--dir]` | `createFoundation(dir:)` | Create the configured utils / localization / router / theme packages (+ network, with its GraphQL client when `graphql`, when `foundation.network` is configured) in `<dir>` (default `foundation.dir`, else `foundation`), ignoring `create` |
 | `add-vscode-extensions` | `addVscodeExtensions()` | Add recommended extensions to `.vscode/extensions.json` (merges) |
 | `add-config` | `addConfig()` | Append the commented `clean-helper:` template to the current pubspec |
 | `add-melos-config` | `addMelosConfig()` | melos dev dependency + `melos:` hooks and scripts in the root pubspec |
@@ -52,6 +52,7 @@ Global flags, declared on `CleanHelperRunner` and handled in its `runCommand` ov
 | `version` | `loadPackageConfigs()` (root) and `checkVersionMismatch()` — **after** the monorepo directory change, once `syncAppToolVersion()` has copied the root's value into the app | `rootToolVersionConfig` |
 | `mono_repo_apps` | `readMonoRepoApps()` | — |
 | `entity_type` | `loadPackageConfigs()` | `entityTypeConfig` (resolved by `resolveEntityType()` → `EntityType.implements` / `mapping` / `domain`; default `implements`, unknown values abort); used by `add-repo` and `add-entity` |
+| `default_data_source` | `loadPackageConfigs()` | `defaultDataSourceConfig` (resolved by `resolveDataSource(rest:, gql:)` → `DataSourceType.rest` / `gql`; `--rest` / `--gql` win; default `rest`, unknown values and both flags abort); used by `add-repo` |
 | `foundation.dir` | `loadPackageConfigs()` | `packagesDirConfig` (resolved by `resolvePackagesDir()`, default `foundation`) |
 | `foundation.<key>.create` (each package) | `loadPackageConfigs()` | `packageCreateConfig` (also in the `PackageConfig` when `name`/`import` is set) |
 | `foundation.utils.{name,import,create}` | `loadPackageConfigs()` | `utilsPackageConfig` |
@@ -64,6 +65,7 @@ Global flags, declared on `CleanHelperRunner` and handled in its `runCommand` ov
 | `foundation.theme.{name,import,create}` | `loadPackageConfigs()` | `themePackageConfig` |
 | `foundation.network.{name,import,create}` | `loadPackageConfigs()` | `networkPackageConfig` |
 | `foundation.network.module_name` / `.call_adapter_name` / `.auth_interceptor` | `loadPackageConfigs()` | `networkModuleNameConfig` / `callAdapterNameConfig` / `networkAuthInterceptorConfig` |
+| `foundation.network.graphql` / `.graphql_call_adapter_name` | `loadPackageConfigs()` | `networkGraphqlConfig` (true only when `true`) / `graphqlCallAdapterNameConfig` (resolved by `resolveGraphqlCallAdapterName()`, default `AppGraphqlCallAdapter`) |
 
 Everything is read from the pubspec in the starting directory — the monorepo root in a monorepo — before `resolveMonoRepoProject()` changes directory. The README's Configuration section documents each key's behaviour for users.
 

@@ -93,6 +93,8 @@ The runner and `ensurePubspec()` fill shared globals before any command logic ru
 | `localizationPackageConfig`, `routerPackageConfig`, `themePackageConfig` | `loadPackageConfigs()` | `foundation.localization` / `foundation.router` / `foundation.theme`, or null |
 | `networkPackageConfig` | `loadPackageConfigs()` | `foundation.network`, or null |
 | `networkModuleNameConfig`, `networkAuthInterceptorConfig` | `loadPackageConfigs()` | `foundation.network.module_name` (or null) / `.auth_interceptor` (true unless `false`) |
+| `networkGraphqlConfig`, `graphqlCallAdapterNameConfig` | `loadPackageConfigs()` | `foundation.network.graphql` (false unless `true`) / `.graphql_call_adapter_name` (or null) |
+| `defaultDataSourceConfig` | `loadPackageConfigs()` | `clean-helper.default_data_source`, or null |
 | `utilsModuleNameConfig` | `loadPackageConfigs()` | `foundation.utils.module_name`, or null |
 | `callAdapterNameConfig` | `loadPackageConfigs()` | `foundation.network.call_adapter_name`, or null |
 | `slangSettingsConfig` | `loadPackageConfigs()` | every other scalar key under `foundation.localization` |
@@ -110,12 +112,14 @@ Resolution helpers turn config into decisions, so commands don't repeat the logi
 
 | Helper | Decides |
 |---|---|
-| `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveNetworkPackage()` | the configured package, or the default `<app>_utils` / `<app>_localization` / `clean_router` / `<app>_theme` / `<app>_network` with `create: true` — commands never build default names themselves |
+| `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveNetworkPackage()` | the configured package, or the default `<app>_utils` / `<app>_localization` / `<app>_router` / `<app>_theme` / `<app>_network` with `create: true` — commands never build default names themselves |
 | `resolveSlangSettings()` | the slang defaults overlaid with `slangSettingsConfig` |
 | `analysisOptionsInclude(dir)` | the `include:` path for the `analysis_options.yaml` at `dir` (`''` = the current project), or null for the full rules — `'../' × (depth(dir) + depth(monoRepoAppPath) with use_root_analysis)` |
 | `resolveNetworkModuleName(network)` | `module_name` ?? `<NetworkPascal>Module` |
 | `resolveUtilsModuleName(utils)` | `module_name` ?? `<UtilsPascal>Module` |
 | `resolveCallAdapterName()` | `foundation.network.call_adapter_name` ?? `AppCallAdapter` |
+| `resolveGraphqlCallAdapterName()` | `foundation.network.graphql_call_adapter_name` ?? `AppGraphqlCallAdapter` |
+| `resolveDataSource({rest, gql})` | `add-repo`'s datasource: the flag, else `default_data_source`, else `rest` |
 | `packageBarrelPath(p)` / `packageBarrelPrefix(p)` | where a created package's barrel goes (from its import URI), and the `../` prefix its exports need |
 
 ---

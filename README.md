@@ -210,7 +210,7 @@ clean-helper create-foundation --dir=shared/libs  # into shared/libs/
 
 **Notes**
 
-- It works on the current directory's `pubspec.yaml` and never prompts for an app. Unconfigured packages get default names from that pubspec's `name`: `<name>_utils`, `<name>_localization`, `clean_router`.
+- It works on the current directory's `pubspec.yaml` and never prompts for an app. Unconfigured packages get default names from that pubspec's `name`: `<name>_utils`, `<name>_localization`, `<name>_router`.
 - A package whose folder already has a `pubspec.yaml` isn't regenerated. It still gets steps 2–4, so rerunning finishes a run that stopped part-way.
 - Afterwards, set `create: false` for these packages so each app's `init` uses them instead of creating its own.
 - Keep each barrel import outside `lib/src/`, for example `package:x/x.dart`. Importing another package's `src/` triggers the `implementation_imports` lint.
@@ -246,6 +246,19 @@ clean-helper add-network-module
 4. Formats, then runs build_runner in the package and then the app.
 
 App files that already exist are skipped. After it runs, [`add-repo`](#add-repo) generates REST datasources.
+
+**GraphQL** ([`foundation.network.graphql: true`](#graphql)) adds a second, separate client for [dio_graphql](https://pub.dev/packages/dio_graphql):
+
+| File | Contents |
+|---|---|
+| `lib/core/network/constants/api_paths.dart` | `ApiPaths.graphqlUrl`, the GraphQL endpoint (added to an existing file too) |
+| `lib/core/network/di/graphql_config_module.dart` | Registers (for `@dev` / `@prod`) the `@Named(GraphqlDIKeys.config)` `NetworkConfig` for the GraphQL Dio and `AppGraphqlAuthInterceptor` |
+| `lib/core/network/di/test_environment_graphql_config_module.dart` | `@test` GraphQL `NetworkConfig` (`http://localhost/graphql`) |
+| `lib/core/network/adapters/app_graphql_call_adapter.dart` | `AppGraphqlCallAdapter` (`graphql_call_adapter_name`): turns every dio_graphql call into `TaskEither<Failure, T>`, GraphQL errors into `GraphqlFailure` and HTTP errors into `ApiFailure` |
+| `lib/core/network/failures/graphql_failure.dart` | `GraphqlFailure extends Failure`, with the status code, the GraphQL `errors` and the first error's `code` |
+| `lib/core/network/interceptors/app_graphql_auth_interceptor.dart` | `AppGraphqlAuthInterceptor`, with token TODOs (only with `auth_interceptor`) |
+
+It also adds `dio_graphql` and dev `dio_graphql_generator`, and the GraphQL files to the network package (see [`foundation.network`](#foundationnetwork)). Turning `graphql` on later and rerunning `add-network-module` adds them to an existing package.
 
 ---
 
@@ -300,16 +313,20 @@ lib/
 
 ### `add-repo`
 
-Adds a repository to a feature: entity, repository interface and implementation, datasource and, with a network package, a Retrofit datasource.
+Adds a repository to a feature: entity, repository interface and implementation, datasource interface and, with a network package, a REST (Retrofit) or GraphQL (dio_graphql) datasource.
 
 ```bash
-clean-helper add-repo <feature> <repo_name> [--add-sample] [--no-rest]
+clean-helper add-repo <feature> <repo_name> [--add-sample] [--rest|--gql|--no-data-source]
 ```
 
 | Option | Effect |
 |---|---|
 | `--add-sample` | Adds sample `get<Name>` / `post<Name>` methods at every layer, plus request and response models, params and use cases |
-| `--no-rest` | Skips the Retrofit datasource and API paths |
+| `--rest` | Generates the Retrofit datasource and API paths, whatever [`default_data_source`](#default-data-source) says |
+| `--gql` | Generates the dio_graphql datasource, whatever `default_data_source` says; needs [`graphql`](#graphql) |
+| `--no-data-source` | Skips the datasource implementation (and API paths) |
+
+Without `--rest` or `--gql`, the datasource is [`default_data_source`](#default-data-source) (`rest` by default). Passing both aborts.
 
 **Generated files** for `clean-helper add-repo orders order --add-sample`
 
@@ -326,6 +343,7 @@ lib/features/orders/
     ├── constants/orders_api_paths.dart               REST
     ├── datasources/order_data_source_base.dart       abstract interface
     ├── datasources/rest_order_data_source.dart       REST: @RestApi(callAdapter: …), @Injectable
+    ├── datasources/gql_order_data_source.dart        GraphQL instead: @GraphQLApi(callAdapter: …), @Injectable
     ├── models/requests/order_request_model.dart      --add-sample
     ├── models/response/order_response_model.dart     --add-sample; see entity_type
     └── repositories/order_repository_impl.dart       @LazySingleton(as: OrderRepository)
@@ -336,6 +354,7 @@ lib/features/orders/
 - Every layer returns fpdart `TaskEither<Failure, T>`. See [Using the generated code](#using-the-generated-code).
 - The entity, the response model and the repository's return depend on [`entity_type`](#entity-type). With `domain` there's no response model: the datasources return `OrderEntity`.
 - REST files are generated once [`add-network-module`](#add-network-module) has wired the app, meaning `lib/core/network/di/network_config_module.dart` exists. They use the app's call adapter from `lib/core/network/adapters/`.
+- GraphQL datasources need `lib/core/network/di/graphql_config_module.dart` (written by `add-network-module` with [`graphql`](#graphql)). `Gql<Name>DataSource` takes the `@Named(GraphqlDIKeys.dio)` Dio and uses `AppGraphqlCallAdapter`. With `--add-sample`, `get<Name>` is a `@Query('<name>')` and `post<Name>` a `@Mutation('<name>')`; dio_graphql builds the selection set from the response model's fields.
 - A second repo in the same feature adds its constant to the existing `<feature>_api_paths.dart`. Other existing files are skipped.
 
 ---
@@ -555,12 +574,16 @@ Foundation packages (clean-helper.foundation):
     output_directory: lib/src/generated (default)
     output_file_name: locales.g.dart (default)
     translate_var: locales (default)
-  router:        clean_router (default)
+  router:        <app>_router (default)
   theme:         <app>_theme (default)
   network:       my_app_network  (package:my_app_network/my_app_network.dart)
     module_name:       <NetworkPascal>Module (default)
     call_adapter_name: AppCallAdapter (default)
     auth_interceptor:  true
+    graphql:           false (default)
+    graphql_call_adapter_name: AppGraphqlCallAdapter (default)
+  entity_type: implements (default)
+  default_data_source: rest (default)
   overwrite_analysis_options: true (default)
   use_root_analysis: true (default — monorepo apps include the root file)
 ```
@@ -578,16 +601,19 @@ Everything lives under a `clean-helper:` key in `pubspec.yaml`, and every key is
 | `version` | written by `init` | Each command warns if it differs from the running tool |
 | `mono_repo_apps` | — | App paths in a monorepo; see [Monorepos](#monorepos) |
 | [`entity_type`](#entity-type) | `implements` | How entities relate to data models: `implements`, `mapping` or `domain` |
+| [`default_data_source`](#default-data-source) | `rest` | The datasource `add-repo` generates: `rest` (Retrofit) or `gql` (dio_graphql) |
 | [`foundation.dir`](#workspace-packages) | `foundation` | Folder the workspace packages live in, relative to the project |
 | [`foundation.utils`](#foundationutils) `.name` / `.import` / `.create` | `<app>_utils` / `package:<name>/<name>.dart` / `true` | Shared utils package |
 | `foundation.utils.module_name` | `<UtilsPascal>Module` | The utils package's `@module` class |
 | [`foundation.localization`](#foundationlocalization) `.name` / `.import` / `.create` | `<app>_localization` / `package:<name>/<name>.dart` / `true` | Localization package; other keys go to `slang.yaml` |
 | [`foundation.theme`](#foundationtheme) `.name` / `.import` / `.create` | `<app>_theme` / `package:<name>/<name>.dart` / `true` | Theme package; classes `<Base>Theme`, `<Base>ThemeData`, … |
-| [`foundation.router`](#foundationrouter) `.name` / `.import` / `.create` | `clean_router` / `package:<name>/<name>.dart` / `true` | Router package; classes `<NamePascal>Base` / `<NamePascal>Refresh` |
+| [`foundation.router`](#foundationrouter) `.name` / `.import` / `.create` | `<app>_router` / `package:<name>/<name>.dart` / `true` | Router package; classes `<NamePascal>Base` / `<NamePascal>Refresh` |
 | [`foundation.network`](#foundationnetwork) `.name` / `.import` / `.create` | `<app>_network` / `package:<name>/<name>.dart` / `true` | Network package |
 | `foundation.network.module_name` | `<NetworkPascal>Module` | The network package's `@module` class |
 | `foundation.network.call_adapter_name` | `AppCallAdapter` | The app's Retrofit call adapter class |
 | `foundation.network.auth_interceptor` | `true` | Auth interceptor and `noAuthDio` |
+| [`foundation.network.graphql`](#graphql) | `false` | A separate GraphQL Dio and dio_graphql |
+| `foundation.network.graphql_call_adapter_name` | `AppGraphqlCallAdapter` | The app's dio_graphql call adapter class |
 | [`foundation.overwrite_analysis_options`](#analysis-options) | `true` | Replace existing `analysis_options.yaml` files |
 | [`foundation.use_root_analysis`](#analysis-options) | `true` | Monorepo apps and their packages include the root's `analysis_options.yaml` |
 
@@ -607,6 +633,23 @@ clean-helper:
 ```
 
 It only affects files generated from then on; existing entities and models are left alone. Request models are always in `data/models/requests/`.
+
+### Default data source
+
+`default_data_source` is the datasource [`add-repo`](#add-repo) generates when neither `--rest` nor `--gql` is given:
+
+| Value | Datasource |
+|---|---|
+| `rest` (default) | `rest_<name>_data_source.dart`: Retrofit on the default `Dio`, plus `<feature>_api_paths.dart` |
+| `gql` | `gql_<name>_data_source.dart`: dio_graphql on the `@Named(GraphqlDIKeys.dio)` Dio; needs [`graphql`](#graphql) |
+
+```yaml
+clean-helper:
+  default_data_source: gql
+  foundation:
+    network:
+      graphql: true
+```
 
 ### Workspace packages
 
@@ -648,7 +691,7 @@ The package with the router interface and refresh notifier, used by `<AppPascal>
 | `lib/src/<name>_base.dart` | `<NamePascal>Base`: `routes`, `refreshStreams`, `redirect`, `priority`; `<NamePascal>Priority`: the `gate` / `shell` / `feature` / `fallback` bands |
 | `lib/src/<name>_refresh.dart` | `<NamePascal>Refresh`: merges the routers' refresh streams for go_router |
 
-The default `clean_router` gives `CleanRouterBase` and `CleanRouterRefresh`, and `food_router` gives `FoodRouterBase` and `FoodRouterRefresh`.
+The default is `<app>_router`: an app called `food` gets `food_router`, with `FoodRouterBase`, `FoodRouterPriority` and `FoodRouterRefresh` in `lib/src/food_router_base.dart` and `lib/src/food_router_refresh.dart`.
 
 ### `foundation.theme`
 
@@ -686,6 +729,21 @@ The network package that [`add-network-module`](#add-network-module) creates. It
 - **Named `BaseOptions`:** the package's `BaseOptions` is registered as `@Named(NetworkDIKeys.baseOptions)`, so the app can register its own unnamed `BaseOptions` without a clash. Each Dio's Dio Lens name is its DI key (`api` for the main one).
 
 The package depends on nothing else in the workspace. Error handling lives in the app: `AppCallAdapter` turns failed calls into `ApiFailure`, using `ErrorModel.tryParse` on the response body.
+
+#### GraphQL
+
+`graphql: true` (default `false`) gives the package a GraphQL client of its own, next to the REST one, for [dio_graphql](https://pub.dev/packages/dio_graphql). `init` and `add-network-module` then also install `dio_graphql` and dev `dio_graphql_generator` in the app, and the package depends on `dio_graphql`:
+
+| File | Contents |
+|---|---|
+| `lib/src/graphql/graphql_di_keys.dart` | `GraphqlDIKeys`: `config` / `baseOptions` (`<networkCamel>GraphqlConfig` / `…GraphqlBaseOptions`), `dio` (`graphqlDio`), and `noAuthDio` (`noAuthGraphqlDio`, with `auth_interceptor`) |
+| `lib/src/di/<name>_graphql_module.dart` | `<NetworkPascal>GraphqlModule`: GraphQL `BaseOptions` from the app's `@Named(GraphqlDIKeys.config)` `NetworkConfig`, the `@Named(GraphqlDIKeys.dio)` Dio (+ `noAuthDio`) with Dio Lens, and `GraphqlLogger` as dio_graphql's `ParseErrorLogger` |
+| `lib/src/graphql/graphql_auth_interceptor.dart` | Abstract `GraphqlAuthInterceptor`, a dio_graphql `GqlInterceptor` (with `auth_interceptor`) |
+| `lib/src/graphql/graphql_logger.dart` | `GraphqlLogger`, which logs dio_graphql parse errors through `dart:developer` |
+
+- **Separate Dio:** the GraphQL Dio has its own `BaseOptions` (its base URL is the GraphQL endpoint, `ApiPaths.graphqlUrl`), interceptors and Dio Lens name, so REST interceptors never see GraphQL operations. Dio Lens shows its requests as GraphQL.
+- **Auth:** `GraphqlAuthInterceptor` adds the token to every operation and, when a result has HTTP 401 or an `UNAUTHENTICATED` error code (override `shouldRefresh`), refreshes it once (concurrent failures share one refresh) and retries the operation once through `noAuthDio`. The app implements `AppGraphqlAuthInterceptor`.
+- **`graphql_call_adapter_name`** names the app's GraphQL call adapter (default `AppGraphqlCallAdapter`).
 
 ### Analysis options
 
@@ -759,12 +817,13 @@ lib/
 │                              di/test_environment_network_config_module.dart,
 │                              adapters/app_call_adapter.dart, failures/api_failure.dart,
 │                              interceptors/app_auth_interceptor.dart
+│                              (+ GraphQL files with foundation.network.graphql)
 ├── features/home/             see add-feature
 └── generated/flutter_gen/     assets and colors
 foundation/
-├── clean_router/
 ├── <app>_localization/
 ├── <app>_network/
+├── <app>_router/
 ├── <app>_theme/
 └── <app>_utils/
 assets/colors/colors.xml
@@ -775,11 +834,11 @@ build.yaml
 
 | Package | Contents |
 |---|---|
-| Router (`clean_router`) | `<NamePascal>Base`, the interface every feature router implements, and `<NamePascal>Refresh` |
+| Router (`<app>_router`) | `<NamePascal>Base`, the interface every feature router implements, and `<NamePascal>Refresh` |
 | Localization (`<app>_localization`) | `slang.yaml`, the first locale file, the `String.tr` extension and the generated translations |
 | Utils (`<app>_utils`) | `Failure`, `UseCaseBase`, `AppLogger`, `AppBlocObserver`, `ContextUtils`, `Debouncer`, `safeCast`, `safeExecute`, `safeExecuteTask`, `listToModelList`, `getCurrentFunctionName`, `JsonDecodeFactory`, and an injectable micro-package that registers `BlocObserver` |
 | Theme (`<app>_theme`) | `<Base>ThemeData`, `AdaptiveColor`, `<Base>Theme`, `ThemeResolver` and the mapping to Material `ThemeData`; see [`foundation.theme`](#foundationtheme) |
-| Network (`<app>_network`) | `NetworkConfig`, `Dio` (+ `noAuthDio`, `noBaseOptionsDio`), `RetrofitLogger` and the abstract `AuthInterceptor`, as an injectable micro-package |
+| Network (`<app>_network`) | `NetworkConfig`, `Dio` (+ `noAuthDio`, `noBaseOptionsDio`), `RetrofitLogger` and the abstract `AuthInterceptor`, as an injectable micro-package; with `graphql`, also the GraphQL Dio, `GraphqlLogger` and `GraphqlAuthInterceptor` |
 
 The app's `@InjectableInit` pulls in the utils and network micro-packages through `externalPackageModulesAfter`, so build_runner must run in those packages before the app. `init`, `bootstrap`, `create-foundation` and `tools/bootstrap.dart` do this in that order.
 
@@ -872,6 +931,12 @@ clean-helper:
   ## Default: implements.
   entity_type: implements
 
+  ## The datasource add-repo generates; --rest / --gql override it.
+  ## rest: Retrofit on the default Dio.
+  ## gql: dio_graphql on the GraphQL Dio (needs foundation.network.graphql).
+  ## Default: rest.
+  default_data_source: rest
+
   ## Workspace packages and the folder they live in.
   foundation:
     ## Folder the packages are created in and looked up from, relative to the
@@ -912,10 +977,10 @@ clean-helper:
       ## Variable used for translations (locales.general.…), in String.tr.
       translate_var: locales
 
-    ## <RouterPascal>Base / <RouterPascal>Refresh (CleanRouterBase by default),
+    ## <RouterPascal>Base / <RouterPascal>Refresh (<App>RouterBase by default),
     ## used by <AppPascal>Router and feature routers.
     router:
-      ## Package name. Default: clean_router.
+      ## Package name. Default: <app>_router.
       name: my_app_router
       ## Barrel import. Default: package:<name>/<name>.dart.
       import: package:my_app_router/my_app_router.dart
@@ -950,6 +1015,14 @@ clean-helper:
       ## Token handling: abstract AuthInterceptor + noAuthDio in the package,
       ## AppAuthInterceptor in the app. Default: true.
       auth_interceptor: true
+      ## GraphQL client: a GraphQL Dio (GraphqlDIKeys) in the package,
+      ## dio_graphql + dio_graphql_generator, GraphqlConfigModule and a
+      ## GraphQL call adapter in the app. Default: false.
+      graphql: true
+      ## The app's dio_graphql call adapter (lib/core/network/adapters/), which
+      ## turns GraphQL errors into GraphqlFailure; used by add-repo --gql in
+      ## @GraphQLApi(callAdapter: …). Default: AppGraphqlCallAdapter.
+      graphql_call_adapter_name: MyAppGraphqlCallAdapter
 
     ## true: init and create-foundation replace existing analysis_options.yaml
     ## files with the generated ones. false: existing files are kept.

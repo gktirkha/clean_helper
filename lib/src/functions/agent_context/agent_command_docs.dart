@@ -29,7 +29,9 @@ const agentCommandDocs = <AgentCommandDoc>[
   ),
   (
     name: 'add-repo',
-    usage: 'clean-helper add-repo <feature> <repo_name> [--add-sample] [--no-rest]',
+    usage:
+        'clean-helper add-repo <feature> <repo_name> [--add-sample] '
+        '[--rest|--gql|--no-data-source]',
     summary: 'Adds `domain/` and `data/` for a repository to a feature.',
     whenToUse: 'Whenever a feature needs data.',
     details: '''
@@ -37,8 +39,10 @@ const agentCommandDocs = <AgentCommandDoc>[
 - `clean-helper.entity_type` shapes the entity: `implements` (abstract
   entity, models implement it), `mapping` (models map with `toEntity()`) or
   `domain` (freezed entity with `fromJson`, no models).
-- The REST datasource and API paths need the network module; `--no-rest`
-  skips them.''',
+- The datasource is REST (Retrofit, `rest_…`) or GraphQL (dio_graphql,
+  `gql_…`): `--rest` / `--gql`, else `clean-helper.default_data_source`.
+  Both need the network module, GraphQL also
+  `clean-helper.foundation.network.graphql`; `--no-data-source` skips it.''',
   ),
   (
     name: 'add-entity',
@@ -79,8 +83,8 @@ const agentCommandDocs = <AgentCommandDoc>[
     usage: 'clean-helper build-runner [build|clean]',
     summary: 'Runs build_runner in the app.',
     whenToUse:
-        'After changing freezed, json_serializable, injectable or '
-        'Retrofit sources.',
+        'After changing freezed, json_serializable, injectable, '
+        'Retrofit or dio_graphql sources.',
     details: '',
   ),
   (

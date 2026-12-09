@@ -28,7 +28,7 @@ AgentContextInfo resolveAgentContextInfo() {
       'localization',
       resolveLocalizationPackage().name,
     ),
-    router: resolveRouterPackage().name,
+    router: name(routerPackageConfig, 'router', resolveRouterPackage().name),
     theme: name(themePackageConfig, 'theme', resolveThemePackage().name),
     network: name(
       networkPackageConfig,

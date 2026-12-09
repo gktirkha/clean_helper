@@ -5,9 +5,24 @@ import '../../commands/add_repo.dart';
 class AddRepoCommand extends Command<void> {
   AddRepoCommand() {
     argParser.addFlag(
-      'no-rest',
+      'rest',
       negatable: false,
-      help: 'Skip generating the REST datasource and API paths.',
+      help:
+          'Generate a REST (Retrofit) datasource, whatever '
+          'clean-helper.default_data_source says.',
+    );
+    argParser.addFlag(
+      'gql',
+      negatable: false,
+      help:
+          'Generate a GraphQL (dio_graphql) datasource, whatever '
+          'clean-helper.default_data_source says. Needs '
+          'clean-helper.foundation.network.graphql.',
+    );
+    argParser.addFlag(
+      'no-data-source',
+      negatable: false,
+      help: 'Skip generating the datasource implementation (and API paths).',
     );
     argParser.addFlag(
       'add-sample',
@@ -26,16 +41,15 @@ class AddRepoCommand extends Command<void> {
 
   @override
   String get invocation =>
-      '${runner?.executableName} $name <feature> <repo-name> [--no-rest] [--add-sample]';
-
-  @override
-  String get usage =>
-      'Generate a repository interface (domain) and implementation (data).\n\nUsage: ${runner?.executableName} $name <feature> <repo-name> [--no-rest] [--add-sample]';
+      '${runner?.executableName} $name <feature> <repo-name> '
+      '[--rest|--gql|--no-data-source] [--add-sample]';
 
   @override
   void run() => addRepo(
     argResults!.rest,
-    noRest: argResults!['no-rest'] as bool,
+    noDataSource: argResults!['no-data-source'] as bool,
+    rest: argResults!['rest'] as bool,
+    gql: argResults!['gql'] as bool,
     addSample: argResults!['add-sample'] as bool,
   );
 }

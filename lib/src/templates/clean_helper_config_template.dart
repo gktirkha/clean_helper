@@ -30,6 +30,12 @@ $monoRepoApps
   ## Default: implements.
   entity_type: implements
 
+  ## The datasource add-repo generates; --rest / --gql override it.
+  ## rest: Retrofit on the default Dio.
+  ## gql: dio_graphql on the GraphQL Dio (needs foundation.network.graphql).
+  ## Default: rest.
+  default_data_source: rest
+
   ## Workspace packages and the folder they live in.
   foundation:
     ## Folder the packages are created in and looked up from, relative to the
@@ -70,13 +76,13 @@ $monoRepoApps
       ## Variable used for translations (locales.general.…), in String.tr.
       translate_var: locales
 
-    ## <RouterPascal>Base / <RouterPascal>Refresh (CleanRouterBase by default),
+    ## <RouterPascal>Base / <RouterPascal>Refresh (<App>RouterBase by default),
     ## used by <AppPascal>Router and feature routers.
     router:
-      ## Package name. Default: clean_router.
-      # name: clean_router
+      ## Package name. Default: <app>_router.
+      # name: my_app_router
       ## Barrel import. Default: package:<name>/<name>.dart.
-      # import: package:clean_router/clean_router.dart
+      # import: package:my_app_router/my_app_router.dart
       ## Same as utils.create.
       create: true
 
@@ -108,6 +114,14 @@ $monoRepoApps
       ## Token handling: abstract AuthInterceptor + noAuthDio in the package,
       ## AppAuthInterceptor in the app. Default: true.
       auth_interceptor: true
+      ## GraphQL client: a GraphQL Dio (GraphqlDIKeys) in the package,
+      ## dio_graphql + dio_graphql_generator, GraphqlConfigModule and a
+      ## GraphQL call adapter in the app. Default: false.
+      graphql: false
+      ## The app's dio_graphql call adapter (lib/core/network/adapters/), which
+      ## turns GraphQL errors into GraphqlFailure; used by add-repo --gql in
+      ## @GraphQLApi(callAdapter: …). Default: AppGraphqlCallAdapter.
+      # graphql_call_adapter_name: AppGraphqlCallAdapter
 
     ## true: init and create-foundation replace existing analysis_options.yaml
     ## files with the generated ones. false: existing files are kept.

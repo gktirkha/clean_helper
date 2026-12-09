@@ -34,7 +34,7 @@ In $where; they depend on no workspace package.
 | `${info.localization}` | slang translations, `String.tr` |
 | `${info.router}` | the interface every feature router implements |
 | `${info.theme}` | design tokens and the theme widget |
-| `${info.network}` | Dio instances, `NetworkConfig`, `RetrofitLogger` |
+| `${info.network}` | Dio instances (REST and, with GraphQL, `GraphqlDIKeys.dio`), `NetworkConfig`, `RetrofitLogger` |
 
 API errors become `ApiFailure` in the app's call adapter
 (`${info.callAdapter}`), not in an interceptor.

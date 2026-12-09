@@ -1,9 +1,11 @@
-/// The network package depends on nothing in the workspace.
-String networkPubspecTailTemplate() => '''
+/// The network package depends on nothing in the workspace. [graphql] adds
+/// dio_graphql (for `GqlInterceptor` and its `ParseErrorLogger`).
+String networkPubspecTailTemplate({bool graphql = false}) =>
+    '''
 resolution: workspace
 
 dependencies:
-  dio:
+  dio:${graphql ? '\n  dio_graphql:' : ''}
   dio_lens:
   flutter:
     sdk: flutter

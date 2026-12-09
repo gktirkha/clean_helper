@@ -1,3 +1,22 @@
+## 4.0.0
+
+### Breaking
+
+- **`add-repo --no-rest` is now `--no-data-source`**, because the datasource can now be REST or GraphQL.
+- **The router package defaults to `<app>_router`** instead of `clean_router`: an app called `food` gets `food_router`, with `FoodRouterBase`, `FoodRouterPriority` and `FoodRouterRefresh` in `lib/src/food_router_base.dart` and `food_router_refresh.dart`. Existing projects are unchanged; set `foundation.router.name: clean_router` to keep the old name for a new `init`.
+
+### GraphQL with dio_graphql
+
+- **New `foundation.network.graphql`** (default `false`). With `true`, `init` and `add-network-module` set up a separate GraphQL client for [dio_graphql](https://pub.dev/packages/dio_graphql):
+  - In the app: `dio_graphql` and dev `dio_graphql_generator`; `ApiPaths.graphqlUrl`; `GraphqlConfigModule` (the `@Named(GraphqlDIKeys.config)` `NetworkConfig`) and its `@test` counterpart; `AppGraphqlCallAdapter`, which turns calls into `TaskEither<Failure, T>`, GraphQL errors into the new `GraphqlFailure` and HTTP errors into `ApiFailure`; and `AppGraphqlAuthInterceptor` (with `auth_interceptor`).
+  - In the network package: `GraphqlDIKeys`, a `<Network>GraphqlModule` registering the `@Named(GraphqlDIKeys.dio)` Dio (its own `BaseOptions`, interceptors and Dio Lens name) and, with `auth_interceptor`, a `noAuthDio`; `GraphqlLogger` (dio_graphql's `ParseErrorLogger`); and the abstract `GraphqlAuthInterceptor`, a `GqlInterceptor` that refreshes the token once on HTTP 401 or an `UNAUTHENTICATED` error code and retries the operation.
+  - Turning it on later and rerunning `add-network-module` adds the GraphQL files to an existing network package.
+  - Needs dio_graphql_generator 1.6.0 or later, the first release that resolves next to injectable_generator (`build` 4).
+- **New `foundation.network.graphql_call_adapter_name`** (default `AppGraphqlCallAdapter`).
+- **New `default_data_source`** (`rest` by default, or `gql`): the datasource `add-repo` generates.
+- **`add-repo --rest` / `--gql`** override `default_data_source`. `--gql` writes `gql_<repo>_data_source.dart`, a `@GraphQLApi` on the GraphQL Dio; with `--add-sample`, a sample `@Query` and `@Mutation`.
+- `add-config`, the README sample, `list-mono-repo-apps` and the generated AI context include the new keys and flags.
+
 ## 3.5.0
 
 - **New `entity_type` config** (`clean-helper.entity_type`) chooses how entities relate to data models in `add-repo` and `add-entity`:

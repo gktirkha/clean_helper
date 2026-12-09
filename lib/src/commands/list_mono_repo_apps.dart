@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import '../functions/shared/data_source_type.dart';
 import '../functions/shared/entity_type.dart';
 import '../functions/shared/abort.dart';
 import '../functions/shared/load_package_configs.dart';
@@ -64,7 +65,7 @@ void listMonoRepoApps() {
     stdout.writeln('    ${e.key}: ${e.value}$source');
   }
   stdout.writeln(
-    '  router:        ${describe('router', routerPackageConfig, 'clean_router (default)')}',
+    '  router:        ${describe('router', routerPackageConfig, '<app>_router (default)')}',
   );
   stdout.writeln(
     '  theme:         ${describe('theme', themePackageConfig, '<app>_theme (default)')}',
@@ -79,10 +80,22 @@ void listMonoRepoApps() {
     '    call_adapter_name: ${callAdapterNameConfig ?? 'AppCallAdapter (default)'}',
   );
   stdout.writeln('    auth_interceptor:  $networkAuthInterceptorConfig');
+  stdout.writeln(
+    '    graphql:           $networkGraphqlConfig'
+    '${networkGraphqlConfig ? '' : ' (default)'}',
+  );
+  stdout.writeln(
+    '    graphql_call_adapter_name: '
+    '${graphqlCallAdapterNameConfig ?? 'AppGraphqlCallAdapter (default)'}',
+  );
 
   stdout.writeln(
     '  entity_type: ${resolveEntityType().name}'
     '${entityTypeConfig == null ? ' (default)' : ''}',
+  );
+  stdout.writeln(
+    '  default_data_source: ${resolveDataSource().name}'
+    '${defaultDataSourceConfig == null ? ' (default)' : ''}',
   );
   stdout.writeln(
     '  overwrite_analysis_options: $overwriteAnalysisOptionsConfig'
