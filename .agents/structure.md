@@ -182,7 +182,7 @@ Each file is `<name>_template.dart` → `<name>Template(...)`.
 | Tools | `tools_command_runner`, `tools_clean`, `tools_bootstrap`, `tools_write_key_properties`, `tools_build_android`, `tools_build_config` |
 | Melos | `melos_config` (`version`) |
 | Config | `clean_helper_config` (`version`, `apps`) |
-| AI context | `agent_context_readme` (`info`, `version`), `agent_context_rules`, `agent_context_architecture`, `agent_context_command` (`AgentCommandDoc`), `agents_md` (+ `agentsMdPointerLine`) |
+| AI context | `agent_context_readme` (`info`, `version`), `agent_context_rules`, `agent_context_architecture`, `agent_context_command` (`AgentCommandDoc`), `agent_context_native_changes` (+ `nativeChangesFileName`), `agent_context_native_skill` (+ `nativeSkillName`, `nativeSkillDescription`), `claude_native_skill_pointer`, `agents_md` (+ `agentsMdPointerLine`) |
 | VS Code | `vscode_extensions` (`recommendations`) + the `vscodeRecommendedExtensions` list |
 
 Templates that take configurable input:

@@ -1,3 +1,11 @@
+## 4.1.0
+
+- **Native changes in the AI context:** `add-agent-context` (and `init -a`) now also writes:
+  - a **Native code** rule in `.agents/rules.md`: every manual change in the platform folders, such as the manifest permissions, `Info.plist` keys and Podfile or Gradle settings a package like `permission_handler` needs, is recorded in `.agents/native_changes.md` in the same change. What tools change on their own (`flutter pub get`, `pod install`, builds, plugin registration, Flutter's migrations) is not.
+  - `.agents/native_changes.md`, the log itself, with a Project section (org, ids, platforms, Flutter version) and an entry format. It's written only when missing, even with `--overwrite`.
+  - a `sync-native-changes` skill in `.agents/skills/` (open Agent Skills format) and a pointer to it in `.claude/skills/`. It rebuilds the log by comparing the platform folders with a fresh `flutter create` and keeping only the manual changes, checks that dependencies' platform setup steps are done, and walks through recreating a platform folder.
+  - `.agents/README.md` lists the log and the skill.
+
 ## 4.0.1
 
 - `add-repo` without `--add-sample` no longer imports the utils package in the REST datasource, where nothing used it.

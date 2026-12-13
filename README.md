@@ -512,12 +512,16 @@ clean-helper add-agent-context -o    # also rewrite the generated files
 | File | Contents |
 |---|---|
 | `.agents/README.md` | Entry point: what to read, and the commands |
-| `.agents/rules.md` | Hard rules: scaffold with clean-helper, independent features, clean layers, data folders, shared modules, package layering, blocs, freezed, files never to edit |
+| `.agents/rules.md` | Hard rules: scaffold with clean-helper, independent features, clean layers, data folders, shared modules, package layering, blocs, freezed, native changes, files never to edit |
 | `.agents/architecture.md` | Where code goes, the foundation packages (with your configured names), DI environments and the monorepo layering |
+| `.agents/native_changes.md` | The log of manual changes in the platform folders (`android/`, `ios/`, …), such as the manifest permissions and `Info.plist` keys a package needs. Agents add an entry with every manual native change, so a platform folder can be deleted and recreated with `flutter create`. What tools change on their own (`pod install`, plugin registration, Flutter's migrations) isn't listed |
+| `.agents/skills/sync-native-changes/SKILL.md` | A skill, in the open Agent Skills format, that rebuilds `native_changes.md` by comparing the platform folders with a fresh `flutter create` and keeping only the manual changes, and walks through recreating a platform |
+| `.claude/skills/sync-native-changes/SKILL.md` | Points Claude Code, which reads skills from `.claude/skills/`, at the skill above |
 | `.agents/commands/<command>.md` | When and how to run each clean-helper command |
 | `AGENTS.md`, `CLAUDE.md` | A pointer to `.agents/` |
 
 - Generated files that already exist are kept, so a rerun doesn't undo your edits. Run with `--overwrite` after upgrading clean-helper or changing the `clean-helper:` config to refresh them. `README.md` is the exception: it's rewritten every run, because it lists your own rule files.
+- `native_changes.md` is written once and is then yours: it is never rewritten, even with `--overwrite`.
 - Any other `*.md` file in `.agents/` is yours. clean-helper never changes or deletes it.
 - `AGENTS.md` and `CLAUDE.md` are created if missing. An existing one gets the pointer line appended, unless it already mentions `.agents/`.
 - It never prompts for an app.

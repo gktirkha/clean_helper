@@ -1,5 +1,7 @@
 import 'dart:io';
 
+import '../../templates/agent_context_native_changes_template.dart';
+
 /// A project-owned `*.md` file in `.agents/`: one clean-helper does not
 /// write, so it is never overwritten and is listed in the generated README.
 class ProjectAgentRule {
@@ -12,8 +14,15 @@ class ProjectAgentRule {
   final String title;
 }
 
-/// Files in `.agents/` that `add-agent-context` writes itself.
-const toolOwnedAgentFiles = {'README.md', 'rules.md', 'architecture.md'};
+/// Files in `.agents/` that `add-agent-context` writes itself, so they are
+/// not listed as project rules. [nativeChangesFileName] is written only
+/// once and then belongs to the project, but the README lists it itself.
+const toolOwnedAgentFiles = {
+  'README.md',
+  'rules.md',
+  'architecture.md',
+  nativeChangesFileName,
+};
 
 /// Lists the project-owned `*.md` files directly in [dir] (not
 /// `commands/`, which is tool-owned), sorted by name.

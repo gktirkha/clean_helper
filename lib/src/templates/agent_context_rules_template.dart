@@ -94,6 +94,25 @@ Every feature, shared module and workspace package:
   hand-written `==`, `hashCode` or `copyWith`. State is a freezed class, not
   a record; records are fine for small all-scalar params.
 
+## Native code
+
+- Record every manual change in the platform folders (`android/`, `ios/`,
+  `macos/`, `windows/`, `linux/`, `web/`) in `.agents/native_changes.md`, in
+  the same change: the files, why (usually the package whose setup needs
+  it, such as `permission_handler`) and the exact snippet. A platform folder
+  must be rebuildable from `flutter create` plus that file.
+- Manual means edited by you or by hand: manifest permissions, `Info.plist`
+  keys, Podfile and Gradle settings, entitlements, added config files, your
+  own Kotlin / Swift code, and setup commands you ran (`flutterfire
+  configure`, `flutter_launcher_icons`).
+- Don't record what tools change on their own: `flutter pub get`,
+  `pod install`, builds, plugin registration, lock files, and the
+  migrations Flutter applies to these folders.
+- After native work, or before deleting and recreating a platform, follow
+  the `sync-native-changes` skill
+  (`.agents/skills/sync-native-changes/SKILL.md`).
+- No secrets in that file: say where a key comes from, never the key.
+
 ## Never edit
 
 - Generated files (`*.g.dart`, `*.freezed.dart`, `*.config.dart`,
