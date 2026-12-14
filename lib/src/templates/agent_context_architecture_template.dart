@@ -34,6 +34,7 @@ In $where; they depend on no workspace package.
 | `${info.localization}` | slang translations, `String.tr` |
 | `${info.router}` | the interface every feature router implements |
 | `${info.theme}` | design tokens and the theme widget |
+| `${info.openSourceLicenses}` | `OssLicensesPage` for the licenses `dart_pubspec_licenses` generates |
 | `${info.network}` | Dio instances (REST and, with GraphQL, `GraphqlDIKeys.dio`), `NetworkConfig`, `RetrofitLogger` |
 
 API errors become `ApiFailure` in the app's call adapter

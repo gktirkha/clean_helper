@@ -96,6 +96,17 @@ $monoRepoApps
       ## Same as utils.create.
       create: true
 
+    ## License screen (OssLicensesPage, OssLicenseCatalog) for the data
+    ## melos generate_license writes with dart_pubspec_licenses. Not added to
+    ## the app's dependencies.
+    open_source_licenses:
+      ## Package name; the same in every app. Default: open_source_licenses.
+      # name: open_source_licenses
+      ## Barrel import. Default: package:<name>/<name>.dart.
+      # import: package:open_source_licenses/open_source_licenses.dart
+      ## Same as utils.create.
+      create: true
+
     ## Dio, NetworkConfig and the auth interceptor, created by
     ## add-network-module and init.
     network:

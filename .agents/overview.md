@@ -31,7 +31,7 @@ Read next:
 | `generate-localizations` | `runGenerateLocalizationsCommand()` | Run slang in `foundation/<localization>` |
 | `generate-tools [--overwrite]` | `generateTools(overwrite:)` | `tools/` scripts |
 | `list-mono-repo-apps` | `listMonoRepoApps()` | Print monorepo apps and resolved config |
-| `create-foundation [--dir]` | `createFoundation(dir:)` | Create the configured utils / localization / router / theme packages (+ network, with its GraphQL client when `graphql`, when `foundation.network` is configured) in `<dir>` (default `foundation.dir`, else `foundation`), ignoring `create` |
+| `create-foundation [--dir]` | `createFoundation(dir:)` | Create the configured utils / localization / router / theme / open-source licenses packages (+ network, with its GraphQL client when `graphql`, when `foundation.network` is configured) in `<dir>` (default `foundation.dir`, else `foundation`), ignoring `create` |
 | `add-vscode-extensions` | `addVscodeExtensions()` | Add recommended extensions to `.vscode/extensions.json` (merges) |
 | `add-config` | `addConfig()` | Append the commented `clean-helper:` template to the current pubspec |
 | `add-melos-config` | `addMelosConfig()` | melos dev dependency + `melos:` hooks and scripts in the root pubspec |
@@ -63,6 +63,7 @@ Global flags, declared on `CleanHelperRunner` and handled in its `runCommand` ov
 | `foundation.use_root_analysis` (or `clean-helper.use_root_analysis`) | `loadPackageConfigs()` | `useRootAnalysisConfig` |
 | `foundation.router.{name,import,create}` | `loadPackageConfigs()` | `routerPackageConfig` |
 | `foundation.theme.{name,import,create}` | `loadPackageConfigs()` | `themePackageConfig` |
+| `foundation.open_source_licenses.{name,import,create}` | `loadPackageConfigs()` | `openSourceLicensesPackageConfig` (resolved by `resolveOpenSourceLicensesPackage()`, default `open_source_licenses`) |
 | `foundation.network.{name,import,create}` | `loadPackageConfigs()` | `networkPackageConfig` |
 | `foundation.network.module_name` / `.call_adapter_name` / `.auth_interceptor` | `loadPackageConfigs()` | `networkModuleNameConfig` / `callAdapterNameConfig` / `networkAuthInterceptorConfig` |
 | `foundation.network.graphql` / `.graphql_call_adapter_name` | `loadPackageConfigs()` | `networkGraphqlConfig` (true only when `true`) / `graphqlCallAdapterNameConfig` (resolved by `resolveGraphqlCallAdapterName()`, default `AppGraphqlCallAdapter`) |
@@ -99,14 +100,14 @@ bin/clean_helper.dart → CleanHelperRunner.run(args)
 3. `generateAnalysisOptions()`, `runFlutterPubGet()`
 4. `createDirectories()` — empty app folders, including the home feature's `data/` and `domain/`; then `removeDefaultWidgetTest()` — deletes `flutter create`'s `test/widget_test.dart` while it still references `MyApp()`
 5. `generateFlutterGenFiles()` — `build.yaml`, `assets/colors/colors.xml`
-6. `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()` — each only when its `create` is true
+6. `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()`, `generateOpenSourceLicensesPackage()` — each only when its `create` is true
 7. `addPackagesWorkspace(created)` — lists the created packages under `workspace:`; adds nothing when none are created
 8. `generateCoreFiles()` — main, bootstrap, init service, app, DI (environment-aware, with `@test` modules), router
 9. `createFeatureStructure('lib/features/home', 'home', …)`
 10. `installDependencies()`, `updateGitignore()`, `addFlutterAssetsToPubSpec()`
 11. `addNetworkModule(runBuildRunnerAfter: false)` unless `--skip-network`; `writePackageAnalysisOptions` for every package under `foundation/`; then `generateToolsFiles()` with `--tools` (after the network package, so `tools/bootstrap.dart` includes it)
 12. `runSlang(<localization>)` — only if created
-13. `runBuildRunner` in `foundation/<utils>` (if created) and `foundation/<network>` (unless `--skip-network`), then `runBuildRunner()` for the app
+13. `runBuildRunner` in `foundation/<utils>` (if created), `foundation/<network>` (unless `--skip-network`) and `foundation/<open_source_licenses>` (if created), then `runBuildRunner()` for the app
 14. `runDartFormat()`
 15. `sortPubspecDeps()` for the app and the created utils / localization pubspecs
 16. `writeToolVersion()`

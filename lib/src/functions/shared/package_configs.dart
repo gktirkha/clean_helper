@@ -64,6 +64,11 @@ PackageConfig? localizationPackageConfig;
 /// Null means the default `<app>_theme` package (see [resolveThemePackage]).
 PackageConfig? themePackageConfig;
 
+/// `clean-helper.foundation.open_source_licenses`, set by
+/// [loadPackageConfigs]. Null means the default `open_source_licenses`
+/// package (see [resolveOpenSourceLicensesPackage]).
+PackageConfig? openSourceLicensesPackageConfig;
+
 /// `clean-helper.foundation.router`, set by [loadPackageConfigs].
 /// Null means the default `<app>_router` package (see [resolveRouterPackage]).
 PackageConfig? routerPackageConfig;

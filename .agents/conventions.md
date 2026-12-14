@@ -92,6 +92,7 @@ The runner and `ensurePubspec()` fill shared globals before any command logic ru
 | `utilsPackageConfig` | `loadPackageConfigs()` | `foundation.utils` as a `PackageConfig` `(name, import, create)`, or null |
 | `localizationPackageConfig`, `routerPackageConfig`, `themePackageConfig` | `loadPackageConfigs()` | `foundation.localization` / `foundation.router` / `foundation.theme`, or null |
 | `networkPackageConfig` | `loadPackageConfigs()` | `foundation.network`, or null |
+| `openSourceLicensesPackageConfig` | `loadPackageConfigs()` | `foundation.open_source_licenses`, or null |
 | `networkModuleNameConfig`, `networkAuthInterceptorConfig` | `loadPackageConfigs()` | `foundation.network.module_name` (or null) / `.auth_interceptor` (true unless `false`) |
 | `networkGraphqlConfig`, `graphqlCallAdapterNameConfig` | `loadPackageConfigs()` | `foundation.network.graphql` (false unless `true`) / `.graphql_call_adapter_name` (or null) |
 | `defaultDataSourceConfig` | `loadPackageConfigs()` | `clean-helper.default_data_source`, or null |
@@ -112,7 +113,7 @@ Resolution helpers turn config into decisions, so commands don't repeat the logi
 
 | Helper | Decides |
 |---|---|
-| `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveNetworkPackage()` | the configured package, or the default `<app>_utils` / `<app>_localization` / `<app>_router` / `<app>_theme` / `<app>_network` with `create: true` — commands never build default names themselves |
+| `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveNetworkPackage()`, `resolveOpenSourceLicensesPackage()` | the configured package, or the default `<app>_utils` / `<app>_localization` / `<app>_router` / `<app>_theme` / `<app>_network` / `open_source_licenses` with `create: true` — commands never build default names themselves |
 | `resolveSlangSettings()` | the slang defaults overlaid with `slangSettingsConfig` |
 | `analysisOptionsInclude(dir)` | the `include:` path for the `analysis_options.yaml` at `dir` (`''` = the current project), or null for the full rules — `'../' × (depth(dir) + depth(monoRepoAppPath) with use_root_analysis)` |
 | `resolveNetworkModuleName(network)` | `module_name` ?? `<NetworkPascal>Module` |

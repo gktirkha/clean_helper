@@ -16,6 +16,7 @@ void loadPackageConfigs() {
       'router',
       'theme',
       'network',
+      'open_source_licenses',
     ])
       key:
           readCleanHelperFields(['foundation', key])['create']?.toLowerCase() !=
@@ -27,6 +28,7 @@ void loadPackageConfigs() {
   localizationPackageConfig = readPackageConfig('localization');
   routerPackageConfig = readPackageConfig('router');
   themePackageConfig = readPackageConfig('theme');
+  openSourceLicensesPackageConfig = readPackageConfig('open_source_licenses');
 
   final network = readCleanHelperFields(['foundation', 'network']);
   networkModuleNameConfig = network['module_name'];

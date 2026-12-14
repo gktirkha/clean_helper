@@ -13,15 +13,15 @@ Run once, in a project fresh from `flutter create`. The network package and home
 
 ## Sequence
 
-`ensurePubspec()` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `<app>_router`, `<app>_theme`, all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
+`ensurePubspec()` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `<app>_router`, `<app>_theme` and `open_source_licenses` (`resolveOpenSourceLicensesPackage()`), all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
 
 1. `fvmUse()` (skipped in a monorepo app), `generateAnalysisOptions()`, `runFlutterPubGet()`
 2. `createDirectories()`, `removeDefaultWidgetTest()` (deletes `test/widget_test.dart` only while it still references `MyApp()`), `generateFlutterGenFiles()`
-3. The packages with `create: true`: `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()`, then `addPackagesWorkspace()` for those created — no `workspace:` key if none are
+3. The packages with `create: true`: `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()`, `generateOpenSourceLicensesPackage()`, then `addPackagesWorkspace()` for those created — no `workspace:` key if none are
 4. The app: `generateCoreFiles()`, `createFeatureStructure()` for `home` (with `withDi`)
 5. `installDependencies()`, `updateGitignore()`, `addFlutterAssetsToPubSpec()`
 6. `addNetworkModule(runBuildRunnerAfter: false)` unless `--skip-network`; then `writePackageAnalysisOptions` for every package under `foundation/` (created now or earlier); `generateToolsFiles()` with `--tools` comes after it (it writes nothing in a monorepo app)
-7. `runSlang()` in the localization package if created; `runBuildRunner()` in the utils package (if created) and the network package (unless `--skip-network`); then `runBuildRunner()` in the app and `runDartFormat()`
+7. `runSlang()` in the localization package if created; `runBuildRunner()` in the utils package (if created), the network package (unless `--skip-network`) and the open-source licenses package (if created, for its freezed files); then `runBuildRunner()` in the app and `runDartFormat()`
 8. `sortPubspecDeps()` for the app and the created utils / localization pubspecs; `writeToolVersion()`
 9. With `--agent-context`: `generateAgentContext()` at the workspace root (see `add_agent_context.md`)
 
@@ -46,6 +46,8 @@ See `architecture.md` for the full tree. Key points:
 - **Network (via `addNetworkModule`):** see `add_network_module.md`; with `foundation.network.graphql`, `dio_graphql` and dev `dio_graphql_generator`
 - **App runtime:** `flutter_bloc`, `go_router`, `get_it`, `injectable`, `freezed_annotation`, `fpdart`, `package_info_plus`, `flutter_svg`, `json_annotation`, `logger`, `material_ui`, `flutter_localizations` (SDK)
 - **App dev:** `build_runner`, `injectable_generator`, `freezed`, `flutter_gen_runner`, `json_serializable`, `path` (architecture test)
+- **Not an app dependency:** the open-source licenses package — the app adds it itself, with `dart_pubspec_licenses`
+- **Open-source licenses package:** `freezed_annotation`, `material_ui`; dev `build_runner`, `freezed`, `flutter_lints`, `flutter_test`
 - **App workspace packages:** the router, localization, utils and theme packages — added with `flutter pub add` and no `--path`; pub resolves them from the workspace (the network package comes from `addNetworkModule`)
 - **Utils package:** `flutter_bloc`, `fpdart`, `get_it`, `injectable`, `logger`, `material_ui` (no workspace packages); dev `build_runner`, `injectable_generator`
 - **Localization package:** `slang`, `slang_flutter`

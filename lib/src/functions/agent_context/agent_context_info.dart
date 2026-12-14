@@ -10,6 +10,7 @@ typedef AgentContextInfo = ({
   String localization,
   String router,
   String theme,
+  String openSourceLicenses,
   String network,
   String callAdapter,
 });

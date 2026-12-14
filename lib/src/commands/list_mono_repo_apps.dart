@@ -71,6 +71,9 @@ void listMonoRepoApps() {
     '  theme:         ${describe('theme', themePackageConfig, '<app>_theme (default)')}',
   );
   stdout.writeln(
+    '  open_source_licenses: ${describe('open_source_licenses', openSourceLicensesPackageConfig, 'open_source_licenses (default)')}',
+  );
+  stdout.writeln(
     '  network:       ${describe('network', networkPackageConfig, '<app>_network (default)')}',
   );
   stdout.writeln(

@@ -4,6 +4,7 @@ import '../functions/init/add_packages_workspace.dart';
 import '../functions/init/generate_clean_router_package.dart';
 import '../functions/init/generate_localization_package.dart';
 import '../functions/init/generate_network_package.dart';
+import '../functions/init/generate_open_source_licenses_package.dart';
 import '../functions/init/generate_theme_package.dart';
 import '../functions/init/generate_utils_package.dart';
 import '../functions/init/run_build_runner.dart';
@@ -20,6 +21,7 @@ import '../functions/shared/package_configs.dart';
 import '../functions/shared/resolve_localization_package.dart';
 import '../functions/shared/resolve_network_module_name.dart';
 import '../functions/shared/resolve_network_package.dart';
+import '../functions/shared/resolve_open_source_licenses_package.dart';
 import '../functions/shared/resolve_packages_dir.dart';
 import '../functions/shared/resolve_router_package.dart';
 import '../functions/shared/resolve_slang_settings.dart';
@@ -31,7 +33,8 @@ import '../functions/shared/resolve_utils_package.dart';
 // current directory (typically the workspace root), and ensurePubspec()
 // would switch into a monorepo app first.
 
-/// Generates the utils, localization, router and theme packages described by
+/// Generates the utils, localization, router, theme and open-source licenses
+/// packages described by
 /// `clean-helper.foundation` in `<dir>/<name>` — plus the network package when
 /// `foundation.network` is configured — ignoring each `create` flag,
 /// and lists them under `workspace:` in `./pubspec.yaml`. [dir] defaults to
@@ -55,6 +58,7 @@ void createFoundation({String? dir}) {
   final localization = resolveLocalizationPackage();
   final router = resolveRouterPackage();
   final theme = resolveThemePackage();
+  final licenses = resolveOpenSourceLicensesPackage();
   final slang = resolveSlangSettings();
   // Optional: only when foundation.network is configured.
   final network = networkPackageConfig == null ? null : resolveNetworkPackage();
@@ -72,6 +76,7 @@ void createFoundation({String? dir}) {
   final createLocalization = !exists(localization.name);
   final createUtils = !exists(utils.name);
   final createTheme = !exists(theme.name);
+  final createLicenses = !exists(licenses.name);
   final createNetwork = network != null && !exists(network.name);
 
   if (createRouter) generateCleanRouterPackage(router, parentDir: parentDir);
@@ -85,6 +90,9 @@ void createFoundation({String? dir}) {
       moduleName: resolveUtilsModuleName(utils),
       parentDir: parentDir,
     );
+  }
+  if (createLicenses) {
+    generateOpenSourceLicensesPackage(licenses, parentDir: parentDir);
   }
   if (createNetwork) {
     generateNetworkPackage(
@@ -101,6 +109,7 @@ void createFoundation({String? dir}) {
     if (createLocalization) localization.name,
     if (createUtils) utils.name,
     if (createTheme) theme.name,
+    if (createLicenses) licenses.name,
     if (createNetwork) network.name,
   ];
   // Packages under parentDir, created now or by an earlier (possibly
@@ -112,6 +121,7 @@ void createFoundation({String? dir}) {
     localization,
     utils,
     theme,
+    licenses,
     ?network,
   ].map((p) => p.name).where(present).toList();
 
@@ -125,7 +135,7 @@ void createFoundation({String? dir}) {
   if (present(localization.name)) {
     runSlang(localization.name, parentDir: parentDir);
   }
-  for (final name in [utils.name, ?network?.name]) {
+  for (final name in [utils.name, licenses.name, ?network?.name]) {
     if (present(name)) runBuildRunner(workingDirectory: '$parentDir/$name');
   }
   for (final name in packages) {

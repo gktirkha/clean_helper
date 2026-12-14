@@ -12,6 +12,7 @@ import '../functions/init/generate_clean_router_package.dart';
 import '../functions/init/generate_core_files.dart';
 import '../functions/init/generate_flutter_gen_files.dart';
 import '../functions/init/generate_localization_package.dart';
+import '../functions/init/generate_open_source_licenses_package.dart';
 import '../functions/init/generate_theme_package.dart';
 import '../functions/init/generate_tools_files.dart';
 import '../functions/init/generate_utils_package.dart';
@@ -31,6 +32,7 @@ import '../functions/shared/read_package_name.dart';
 import '../functions/shared/resolve_packages_dir.dart';
 import '../functions/shared/resolve_localization_package.dart';
 import '../functions/shared/resolve_network_package.dart';
+import '../functions/shared/resolve_open_source_licenses_package.dart';
 import '../functions/shared/resolve_router_package.dart';
 import '../functions/shared/resolve_slang_settings.dart';
 import '../functions/shared/resolve_theme_package.dart';
@@ -54,9 +56,16 @@ Future<void> runInit({
   final localization = resolveLocalizationPackage();
   final router = resolveRouterPackage();
   final theme = resolveThemePackage();
+  final licenses = resolveOpenSourceLicensesPackage();
   final slang = resolveSlangSettings();
   final packagesDir = resolvePackagesDir();
-  final created = [router, localization, utils, theme].where((p) => p.create);
+  final created = [
+    router,
+    localization,
+    utils,
+    theme,
+    licenses,
+  ].where((p) => p.create);
 
   stdout.writeln('Initializing architecture for: $packageName');
   stdout.writeln();
@@ -80,6 +89,9 @@ Future<void> runInit({
       moduleName: resolveUtilsModuleName(utils),
       parentDir: packagesDir,
     );
+  }
+  if (licenses.create) {
+    generateOpenSourceLicensesPackage(licenses, parentDir: packagesDir);
   }
   addPackagesWorkspace([for (final p in created) '$packagesDir/${p.name}']);
   generateCoreFiles(
@@ -106,6 +118,7 @@ Future<void> runInit({
       localization,
       utils,
       theme,
+      licenses,
       resolveNetworkPackage(),
     ])
       '$packagesDir/${p.name}',
@@ -120,6 +133,7 @@ Future<void> runInit({
   for (final dir in [
     if (utils.create) '$packagesDir/${utils.name}',
     if (withNetwork) '$packagesDir/${resolveNetworkPackage().name}',
+    if (licenses.create) '$packagesDir/${licenses.name}',
   ]) {
     if (Directory(dir).existsSync()) runBuildRunner(workingDirectory: dir);
   }

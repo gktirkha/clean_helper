@@ -1,3 +1,11 @@
+## 4.3.0
+
+- **New `open_source_licenses` foundation package.** `init` and `create-foundation` create `foundation/open_source_licenses`: a license screen for the data melos `generate_license` writes with `dart_pubspec_licenses`.
+  - `OssPackage` and `OssLicensesStrings` (freezed), `OssLicenseCatalog` (what ships in the app, direct / dev / transitive, who uses what, the license mix) and `OssLicensesPage`: search, scope and license filters, with list and details side by side on wide screens. Tests included, and a README with the setup: a `buildOssCatalog()` that maps the generated `Package`s to `OssPackage`s.
+  - It depends on Flutter, `material_ui` and `freezed_annotation` only. Its name isn't app-prefixed, and build_runner runs in it for the freezed files.
+  - It isn't added to the app's dependencies: add it with `dart_pubspec_licenses` and map the generated `Package` list to `OssPackage`s.
+- **New `foundation.open_source_licenses`** (`name` / `import` / `create`, defaults `open_source_licenses` / `package:<name>/<name>.dart` / `true`). `add-config`, the README sample, `list-mono-repo-apps` and the generated AI context include it.
+
 ## 4.1.1
 
 - **New `fix_format` melos script** in `add-melos-config`: runs `dart fix --apply`, then `melos format`.

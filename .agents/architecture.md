@@ -48,14 +48,15 @@ What the templates produce. Keep this in sync when a template changes shape.
 │   ├── <app>_localization/
 │   ├── <app>_theme/                               <Base>Theme, <Base>ThemeData, AdaptiveColor, ThemeResolver
 │   ├── <app>_network/                             add-network-module
-│   └── <app>_utils/
+│   ├── <app>_utils/
+│   └── open_source_licenses/                      OssLicensesPage, OssLicenseCatalog — not an app dependency
 ├── assets/colors/colors.xml
 └── build.yaml
 ```
 
 The app's `pubspec.yaml` lists the packages `init` created under `workspace:`, and all of them as dependencies without a `path:` — pub resolves workspace members from the workspace. Each package pubspec has `resolution: workspace` No package depends on another workspace package.
 
-Names, barrel imports and whether each package is created come from `clean-helper.foundation.{utils,localization,router,network}` (the defaults are shown here). Packages with `create: false` aren't generated; when none are created, the app pubspec gets no `workspace:` key, because the packages live in an enclosing workspace.
+Names, barrel imports and whether each package is created come from `clean-helper.foundation.{utils,localization,router,theme,open_source_licenses,network}` (the defaults are shown here). Packages with `create: false` aren't generated; when none are created, the app pubspec gets no `workspace:` key, because the packages live in an enclosing workspace.
 
 ---
 
@@ -118,6 +119,23 @@ lib/src/<base>_theme_scope.dart          InheritedWidget: theme, brightness, the
 lib/src/<base>_theme.dart                <Base>Theme (StatefulWidget above MaterialApp; of / scopeOf; system UI overlay)
 lib/src/<base>_material_theme.dart       <base>MaterialThemeData(data, brightness:) → ThemeData(colorScheme: fromSeed(brandColor))
 ```
+
+### `open_source_licenses` (`foundation.open_source_licenses`)
+
+The same in every app: the default name isn't app-prefixed, and the sources are fixed (only the barrel path and the test's import follow the config). No workspace dependencies (Flutter, `material_ui`, `freezed_annotation`; dev `build_runner`, `freezed`, `flutter_test`, `flutter_lints`):
+
+```
+lib/src/models/oss_package.dart          @freezed OssPackage — one dart_pubspec_licenses package
+lib/src/models/oss_license_catalog.dart  OssLicenseCatalog: shipped / direct / dev / transitive, usedBy, licenseCounts
+lib/src/oss_licenses_strings.dart        @freezed OssLicensesStrings — every label, English defaults
+lib/src/ui/oss_licenses_page.dart        OssLicensesPage: search, scope + license filters, split view ≥ 840 px
+lib/src/ui/oss_package_details.dart      OssPackageDetails
+lib/src/ui/oss_widgets.dart              OssTag, OssPackageTags, OssSectionHeader, OssLinkTile, licenseColor
+test/<name>_test.dart                    catalog and widget tests
+README.md                                setup: pub add, melos generate_license, buildOssCatalog() mapping; usage
+```
+
+`init` doesn't add it to the app; the app adds it with `dart_pubspec_licenses` and maps melos `generate_license`'s `lib/generated/oss/oss.dart` to `OssPackage`s.
 
 ### `<app>_network` (add-network-module)
 

@@ -62,7 +62,7 @@ clean_helper/
 | `sort_imports.dart` | `sortImports(imports)` | Join import directives alphabetically |
 | `ensure_pubspec.dart` | `ensurePubspec()` | First call of every command: config → monorepo → version check |
 | `load_package_configs.dart` | `loadPackageConfigs()` | Fill the config globals from the starting-directory pubspec |
-| `package_configs.dart` | `PackageConfig` typedef `(name, import, create)`; `packageConfigsLoaded`, `packagesDirConfig`, `packageCreateConfig`, `overwriteAnalysisOptionsConfig`, `networkModuleNameConfig`, `networkAuthInterceptorConfig`, `networkGraphqlConfig`, `graphqlCallAdapterNameConfig`, `defaultDataSourceConfig`, `useRootAnalysisConfig`, `monoRepoAppPath`, `utilsPackageConfig`, `networkPackageConfig`, `localizationPackageConfig`, `routerPackageConfig`, `utilsModuleNameConfig`, `callAdapterNameConfig`, `themePackageConfig`, `slangSettingsConfig` | Config globals |
+| `package_configs.dart` | `PackageConfig` typedef `(name, import, create)`; `packageConfigsLoaded`, `packagesDirConfig`, `packageCreateConfig`, `overwriteAnalysisOptionsConfig`, `networkModuleNameConfig`, `networkAuthInterceptorConfig`, `networkGraphqlConfig`, `graphqlCallAdapterNameConfig`, `defaultDataSourceConfig`, `useRootAnalysisConfig`, `monoRepoAppPath`, `utilsPackageConfig`, `networkPackageConfig`, `localizationPackageConfig`, `routerPackageConfig`, `utilsModuleNameConfig`, `callAdapterNameConfig`, `themePackageConfig`, `openSourceLicensesPackageConfig`, `slangSettingsConfig` | Config globals |
 | `read_clean_helper_fields.dart` | `readCleanHelperFields(path)` | Scalar children of `clean-helper.<path…>` |
 | `read_package_config.dart` | `readPackageConfig(key)` | `foundation.<key>` → `PackageConfig?` |
 | `resolve_utils_package.dart` | `resolveUtilsPackage()` | Configured utils package or `<app>_utils` |
@@ -74,6 +74,7 @@ clean_helper/
 | `resolve_theme_package.dart` | `resolveThemePackage()` | Configured theme package or `<app>_theme` |
 | `theme_base.dart` | `themeBase(theme)` | Theme package name without `_theme` — the `<Base>` of its classes and files |
 | `resolve_network_package.dart` | `resolveNetworkPackage()` | Configured network package or `<app>_network` |
+| `resolve_open_source_licenses_package.dart` | `resolveOpenSourceLicensesPackage()` | Configured open-source licenses package or `open_source_licenses` (not app-prefixed) |
 | `resolve_network_module_name.dart` | `resolveNetworkModuleName(network)` | `module_name` ?? `<NetworkPascal>Module` |
 | `resolve_utils_module_name.dart` | `resolveUtilsModuleName(utils)` | `module_name` ?? `<UtilsPascal>Module` |
 | `resolve_call_adapter_name.dart` | `resolveCallAdapterName()` | `foundation.network.call_adapter_name` ?? `AppCallAdapter` |
@@ -114,6 +115,7 @@ clean_helper/
 | `generate_localization_package.dart` | `generateLocalizationPackage(localization, slangSettings, {required parentDir})` |
 | `generate_utils_package.dart` | `generateUtilsPackage(utils, {moduleName, required parentDir})` |
 | `generate_theme_package.dart` | `generateThemePackage(theme, {required parentDir})` |
+| `generate_open_source_licenses_package.dart` | `generateOpenSourceLicensesPackage(package, {required parentDir})` — models, strings, `OssLicensesPage`, tests, README |
 | `generate_network_package.dart` | `generateNetworkPackage(network, {moduleName, auth, parentDir, graphql})` |
 | `generate_network_graphql_files.dart` | `generateNetworkGraphqlFiles(network, {moduleName, auth, parentDir})` — the package's GraphQL Dio module, `GraphqlDIKeys`, `GraphqlLogger`, `GraphqlAuthInterceptor` |
 | `patch_package_pubspec.dart` | `patchPackagePubspec(packagePath, pubspecTail)` |
@@ -177,6 +179,7 @@ Each file is `<name>_template.dart` → `<name>Template(...)`.
 | Utils package | `utils_lib_export`, `utils_pubspec_tail`, `context_utils`, `di_container` (shared with the app), `utils_module`, `micro_package_di_initializer` (shared with the network package), `app_logger`, `app_bloc_observer`, `debounce`, `failure`, `type_definitions`, `get_current_function_name`, `list_to_model_list`, `safe_cast`, `safe_execute`, `safe_execute_task`, `use_case_base` |
 | Localization package | `localization_lib_export`, `localization_pubspec_tail`, `localization_slang_yaml`, `string_extension`, `en_locale` |
 | Theme package | `theme_lib_export`, `theme_pubspec_tail`, `theme_adaptive_color`, `theme_resolver`, `theme_data`, `theme_scope`, `theme_widget`, `theme_material_theme` |
+| Open-source licenses package | `oss_lib_export` (`prefix`), `oss_pubspec_tail`, `oss_package`, `oss_license_catalog`, `oss_licenses_strings`, `oss_licenses_page`, `oss_package_details`, `oss_widgets`, `oss_test` (`import`), `oss_readme` (`name`, `import`) — sources copied verbatim as raw strings |
 | clean_router package | `clean_router_base`, `clean_router_refresh`, `clean_router_lib_export`, `clean_router_pubspec_tail` |
 | Project config | `analysis_options`, `analysis_options_include`, `build_yaml`, `colors_xml`, `gitignore` |
 | Tools | `tools_command_runner`, `tools_clean`, `tools_bootstrap`, `tools_write_key_properties`, `tools_build_android`, `tools_build_config` |
