@@ -465,9 +465,10 @@ clean-helper add-melos-config
      - `localize`: slang
      - `fluttergen`
      - `dependency_validator`
-     - `generate_license`: dart_pubspec_licenses → `lib/generated/oss/oss.dart`
+     - `generate_license`: dart_pubspec_licenses → `lib/generated/oss/oss.dart`, ignoring the workspace packages (`melos list` runs with `MELOS_PACKAGES` unset, so a scoped run still sees them all)
      - `update_packages`
      - `use_fvm`
+     - `fix_format`: `dart fix --apply`, then `melos format`
 
 `generate_license` only runs in packages that depend on `dart_pubspec_licenses`, so add that package to the app if you want the OSS file. The pinned clean_helper version isn't updated later; edit it in the hook when you upgrade.
 

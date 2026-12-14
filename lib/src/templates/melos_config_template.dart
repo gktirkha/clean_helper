@@ -53,7 +53,7 @@ melos:
 
     generate_license:
       run: |
-        OSS_IGNORE="flutter,$(melos list | paste -sd, -)"
+        OSS_IGNORE="flutter,$(env -u MELOS_PACKAGES melos list | paste -sd, -)"
         echo "Ignoring workspace packages: $OSS_IGNORE"
         melos exec -c 1 -- "mkdir -p lib/generated/oss/ && dart run dart_pubspec_licenses:generate -o lib/generated/oss/oss.dart -i $OSS_IGNORE"
       packageFilters:
@@ -77,4 +77,10 @@ melos:
     use_fvm:
       run: fvm use --skip-pub-get || echo "fvm not found, skipping"
       description: Run fvm use if fvm is installed
+
+    fix_format:
+      run: |
+        dart fix --apply
+        melos format
+      description: Run melos format and dart fix --apply
 ''';

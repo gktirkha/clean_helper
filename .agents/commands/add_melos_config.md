@@ -21,8 +21,8 @@ It doesn't run `dart format` or build_runner.
 
 ## Template
 
-`melos_config(version)` is built from raw strings (`r'''`) so the shell syntax in `generate_license` (`$(melos list …)`, `$OSS_IGNORE`) is emitted unchanged; only `version` is spliced in. It defines:
+`melos_config(version)` is built from raw strings (`r'''`) so the shell syntax in `generate_license` (`$(env -u MELOS_PACKAGES melos list …)`, `$OSS_IGNORE`) is emitted unchanged; only `version` is spliced in. It defines:
 
-- `command.bootstrap.hooks` — `pre`: `melos use_fvm` and `dart pub global activate clean_helper <toolVersion>` (pub.dev, pinned to the running tool), then slang, flutter_gen, dependency_validator; `post`: `mkdir -p temp`, `melos localize`, `melos autogen`, `melos generate_license`.
+- `command.bootstrap.hooks` — `pre`: `melos use_fvm` and `dart pub global activate clean_helper <toolVersion>` (pub.dev, pinned to the running tool), then slang, flutter_gen, dependency_validator; `post`: `melos localize`, `melos autogen`, `melos generate_license`.
 - `command.clean.hooks.post` — `git clean -fdX`, `melos use_fvm`.
-- `scripts` — `autogen`, `autogen_watch`, `dependency_validator`, `fluttergen`, `generate_license`, `localize`, `update_packages`, `use_fvm`.
+- `scripts` — `autogen`, `autogen_watch`, `dependency_validator`, `fluttergen`, `generate_license`, `localize`, `update_packages`, `use_fvm`, `fix_format` (`dart fix --apply`, then `melos format`).
