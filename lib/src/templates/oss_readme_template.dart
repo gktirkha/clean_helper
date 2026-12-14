@@ -11,10 +11,13 @@ Depends on Flutter only and follows the host app's Material theme.
 
 ## Setup
 
-1. Add the package and the generator to the app:
+1. Add the package, and `dart_pubspec_licenses` as a dev dependency. The dev
+   dependency only marks the app for melos `generate_license`, which runs the
+   globally activated generator (bootstrap activates it), so its version
+   doesn't matter: the app may stay on one without `spdxIdentifiers`.
 
    ```bash
-   flutter pub add $name dart_pubspec_licenses
+   flutter pub add $name dev:dart_pubspec_licenses
    ```
 
 2. Generate the license data into `lib/generated/oss/oss.dart`:

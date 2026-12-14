@@ -1,3 +1,9 @@
+## 4.3.1
+
+- **`generate_license` uses a globally activated `dart_pubspec_licenses`.** Its releases that write `spdxIdentifiers` (3.0.13+) depend on `pana`, whose `cli_util` can't resolve next to `flutter_svg` 2.6.0+, so an app's own copy could stay on a version without them. The melos bootstrap `pre` hook now runs `dart pub global activate dart_pubspec_licenses`, and `generate_license` runs `dart pub global run dart_pubspec_licenses:generate`. It still runs only in packages that depend on `dart_pubspec_licenses`; that dependency now just selects the app, as a dev dependency.
+- The `open_source_licenses` README's setup adds `dev:dart_pubspec_licenses`.
+- Existing projects: `add-melos-config` skips a pubspec that already has a `melos:` key, so add the activate line to the bootstrap hook and change `dart run` to `dart pub global run` in `generate_license` by hand.
+
 ## 4.3.0
 
 - **New `open_source_licenses` foundation package.** `init` and `create-foundation` create `foundation/open_source_licenses`: a license screen for the data melos `generate_license` writes with `dart_pubspec_licenses`.

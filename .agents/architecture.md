@@ -135,7 +135,7 @@ test/<name>_test.dart                    catalog and widget tests
 README.md                                setup: pub add, melos generate_license, buildOssCatalog() mapping; usage
 ```
 
-`init` doesn't add it to the app; the app adds it with `dart_pubspec_licenses` and maps melos `generate_license`'s `lib/generated/oss/oss.dart` to `OssPackage`s.
+`init` doesn't add it to the app; the app adds it with `dart_pubspec_licenses` as a dev dependency (it only selects the app for `generate_license`, which runs the global generator) and maps melos `generate_license`'s `lib/generated/oss/oss.dart` to `OssPackage`s.
 
 ### `<app>_network` (add-network-module)
 

@@ -13,6 +13,7 @@ melos:
     r'''          dart pub global activate slang
           dart pub global activate flutter_gen
           dart pub global activate dependency_validator
+          dart pub global activate dart_pubspec_licenses
         post: |
           mkdir -p temp
           melos localize
@@ -55,7 +56,7 @@ melos:
       run: |
         OSS_IGNORE="flutter,$(env -u MELOS_PACKAGES melos list | paste -sd, -)"
         echo "Ignoring workspace packages: $OSS_IGNORE"
-        melos exec -c 1 -- "mkdir -p lib/generated/oss/ && dart run dart_pubspec_licenses:generate -o lib/generated/oss/oss.dart -i $OSS_IGNORE"
+        melos exec -c 1 -- "mkdir -p lib/generated/oss/ && dart pub global run dart_pubspec_licenses:generate -o lib/generated/oss/oss.dart -i $OSS_IGNORE"
       packageFilters:
         dependsOn:
           - "dart_pubspec_licenses"
