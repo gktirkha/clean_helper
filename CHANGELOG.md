@@ -1,3 +1,8 @@
+## 4.1.1
+
+- **New `fix_format` melos script** in `add-melos-config`: runs `dart fix --apply`, then `melos format`.
+- **`generate_license` ignores every workspace package in scoped runs:** it now lists them with `env -u MELOS_PACKAGES melos list`, so a `--scope` / `MELOS_PACKAGES` filter no longer shrinks the ignore list. Existing projects can rerun `add-melos-config` only on a pubspec without a `melos:` key; otherwise edit `generate_license` and add `fix_format` by hand.
+
 ## 4.1.0
 
 - **Native changes in the AI context:** `add-agent-context` (and `init -a`) now also writes:
