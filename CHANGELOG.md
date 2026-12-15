@@ -1,3 +1,7 @@
+## 5.0.1
+
+- **`generate_license` no longer ignores `flutter`**, so Flutter's own license is in `oss.dart` too. Only the workspace packages are left out. Existing projects: remove `flutter,` from `OSS_IGNORE` in the melos config by hand.
+
 ## 5.0.0
 
 ### Breaking
