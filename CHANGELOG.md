@@ -1,3 +1,18 @@
+## 5.0.0
+
+### Breaking
+
+- **clean_helper must be a dev dependency of the project it runs in**, and in a monorepo of both the workspace root and the app. If it's missing, a command prints the `flutter pub add 'dev:clean_helper:^<version>'` commands to run, changes nothing and exits with code 1.
+  - `init`, `create-foundation`, `add-config` and `add-melos-config` add it themselves, at the running version.
+  - `list-mono-repo-apps`, `add-vscode-extensions` and `--version` don't need it.
+  - Existing projects: run `flutter pub add 'dev:clean_helper:^5.0.0'` in the project, or in the workspace root and each app.
+- The generated AI context's `rules.md` mentions the requirement.
+
+### Licenses
+
+- **Apps no longer need `dart_pubspec_licenses` as a dev dependency.** `generate_license` uses the global one and now runs in the packages that depend on `open_source_licenses` (or the configured `foundation.open_source_licenses.name`). The package README's setup drops it too.
+- Existing projects: change `generate_license`'s `dependsOn` to `open_source_licenses` by hand, then remove `dart_pubspec_licenses` from the app.
+
 ## 4.3.1
 
 - **`generate_license` uses a globally activated `dart_pubspec_licenses`.** Its releases that write `spdxIdentifiers` (3.0.13+) depend on `pana`, whose `cli_util` can't resolve next to `flutter_svg` 2.6.0+, so an app's own copy could stay on a version without them. The melos bootstrap `pre` hook now runs `dart pub global activate dart_pubspec_licenses`, and `generate_license` runs `dart pub global run dart_pubspec_licenses:generate`. It still runs only in packages that depend on `dart_pubspec_licenses`; that dependency now just selects the app, as a dev dependency.

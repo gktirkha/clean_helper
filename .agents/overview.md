@@ -84,6 +84,8 @@ bin/clean_helper.dart → CleanHelperRunner.run(args)
        ├─ loadPackageConfigs()      reads root-pubspec config into globals (first call only)
        ├─ resolveMonoRepoProject()  no lib/? pick an app, chdir into it
        │                            (a lib/ wins: mono_repo_apps and --scope are ignored)
+       ├─ requireCleanHelperDependency()  aborts unless clean_helper is a dev dependency
+       │                            of the project (and the workspace root); not in init
        └─ checkVersionMismatch()    warns if clean-helper.version ≠ toolVersion
      … generate files (writeFile / overwriteFile) …
      runDartFormat(); runBuildRunner()   (generating commands only)
@@ -95,8 +97,8 @@ bin/clean_helper.dart → CleanHelperRunner.run(args)
 
 ## `init` sequence
 
-1. `ensurePubspec()`; `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveSlangSettings()`
-2. `fvmUse()` — skipped in a monorepo app
+1. `ensurePubspec(requireDependency: false)`; `resolveUtilsPackage()`, `resolveLocalizationPackage()`, `resolveRouterPackage()`, `resolveThemePackage()`, `resolveSlangSettings()`
+2. `fvmUse()` — skipped in a monorepo app; `addCleanHelperDependency()` — the workspace root and the app
 3. `generateAnalysisOptions()`, `runFlutterPubGet()`
 4. `createDirectories()` — empty app folders, including the home feature's `data/` and `domain/`; then `removeDefaultWidgetTest()` — deletes `flutter create`'s `test/widget_test.dart` while it still references `MyApp()`
 5. `generateFlutterGenFiles()` — `build.yaml`, `assets/colors/colors.xml`

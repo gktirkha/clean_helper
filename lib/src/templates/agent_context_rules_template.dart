@@ -20,6 +20,8 @@ passing; change it only when a rule changes.
 - Create features, repositories and entities with `add-feature`, `add-repo`
   and `add-entity`. Never hand-write their files, routers or DI wiring.
 - Remove features with `remove-feature`, never by deleting folders.$scope
+- clean_helper must be a dev dependency (in a monorepo, of the root and the
+  app). If a command stops because it's missing, run the `pub add` it prints.
 - `add-feature` makes `router/` and `presentation/` only. `add-repo` adds
   `domain/` and `data/`; use it whenever a feature needs data.
 

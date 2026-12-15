@@ -60,7 +60,11 @@ clean_helper/
 | `pascal_case.dart` | `pascalCase` | → `UserProfile` |
 | `kebab_case.dart` | `kebabCase` | → `user-profile` |
 | `sort_imports.dart` | `sortImports(imports)` | Join import directives alphabetically |
-| `ensure_pubspec.dart` | `ensurePubspec()` | First call of every command: config → monorepo → version check |
+| `ensure_pubspec.dart` | `ensurePubspec({requireDependency})` | First call of every command: config → monorepo → dev dependency → version check |
+| `has_dev_dependency.dart` | `hasDevDependency(package, {dir})` | Whether a pubspec lists a package under `dev_dependencies` |
+| `missing_clean_helper_dirs.dart` | `missingCleanHelperDirs()` | The workspace root (in a monorepo app) and the project, where clean_helper isn't a dev dependency |
+| `require_clean_helper_dependency.dart` | `requireCleanHelperDependency()` | Abort with the `pub add` commands when it's missing |
+| `add_clean_helper_dependency.dart` | `addCleanHelperDependency()` | Setup commands: add `dev:clean_helper:^<toolVersion>` where it's missing |
 | `load_package_configs.dart` | `loadPackageConfigs()` | Fill the config globals from the starting-directory pubspec |
 | `package_configs.dart` | `PackageConfig` typedef `(name, import, create)`; `packageConfigsLoaded`, `packagesDirConfig`, `packageCreateConfig`, `overwriteAnalysisOptionsConfig`, `networkModuleNameConfig`, `networkAuthInterceptorConfig`, `networkGraphqlConfig`, `graphqlCallAdapterNameConfig`, `defaultDataSourceConfig`, `useRootAnalysisConfig`, `monoRepoAppPath`, `utilsPackageConfig`, `networkPackageConfig`, `localizationPackageConfig`, `routerPackageConfig`, `utilsModuleNameConfig`, `callAdapterNameConfig`, `themePackageConfig`, `openSourceLicensesPackageConfig`, `slangSettingsConfig` | Config globals |
 | `read_clean_helper_fields.dart` | `readCleanHelperFields(path)` | Scalar children of `clean-helper.<path…>` |
@@ -183,7 +187,7 @@ Each file is `<name>_template.dart` → `<name>Template(...)`.
 | clean_router package | `clean_router_base`, `clean_router_refresh`, `clean_router_lib_export`, `clean_router_pubspec_tail` |
 | Project config | `analysis_options`, `analysis_options_include`, `build_yaml`, `colors_xml`, `gitignore` |
 | Tools | `tools_command_runner`, `tools_clean`, `tools_bootstrap`, `tools_write_key_properties`, `tools_build_android`, `tools_build_config` |
-| Melos | `melos_config` (`version`) |
+| Melos | `melos_config` (`version`, `licensesPackage`) |
 | Config | `clean_helper_config` (`version`, `apps`) |
 | AI context | `agent_context_readme` (`info`, `version`), `agent_context_rules`, `agent_context_architecture`, `agent_context_command` (`AgentCommandDoc`), `agent_context_native_changes` (+ `nativeChangesFileName`), `agent_context_native_skill` (+ `nativeSkillName`, `nativeSkillDescription`), `claude_native_skill_pointer`, `agents_md` (+ `agentsMdPointerLine`) |
 | VS Code | `vscode_extensions` (`recommendations`) + the `vscodeRecommendedExtensions` list |

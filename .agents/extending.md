@@ -113,4 +113,10 @@ To compare against the previous release, generate the same project with a `git w
 
 For monorepo behaviour, create a root `pubspec.yaml` with no `lib/`, declaring `mono_repo_apps` (and `foundation:` if needed) and listing the app under `workspace:`. Move the scratch app under `apps/` and give it `resolution: workspace`, then run commands from the root with `--scope`. To test shared packages, run `create-foundation` at the root and set `create: false` for them.
 
+Setup commands add `dev:clean_helper:^<toolVersion>` from pub.dev, which fails while that version is unpublished. Add this checkout first, and they leave it alone:
+
+```bash
+fvm flutter pub add 'dev:clean_helper:{"path":"/path/to/clean_helper"}'
+```
+
 After changing the source, re-run `dart pub global activate --source path .` if you test through the global `clean-helper` command.

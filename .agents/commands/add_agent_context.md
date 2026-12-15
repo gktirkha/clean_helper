@@ -13,7 +13,7 @@ clean-helper init -a
 
 ## Behaviour
 
-- **Doesn't call `ensurePubspec()`**: the context describes the whole project, so it belongs in the current directory (the workspace root in a monorepo), and `ensurePubspec()` would switch into an app first. It checks for `pubspec.yaml` itself, then calls `loadPackageConfigs()`.
+- **Doesn't call `ensurePubspec()`**: the context describes the whole project, so it belongs in the current directory (the workspace root in a monorepo), and `ensurePubspec()` would switch into an app first. It checks for `pubspec.yaml` itself, then calls `requireCleanHelperDependency()` (current directory) and `loadPackageConfigs()`.
 - `generateAgentContext()` (`functions/agent_context/`) writes, relative to the current directory:
   - `.agents/README.md`, `.agents/rules.md`, `.agents/architecture.md` and `.agents/commands/<command>.md` (one per entry in `agentCommandDocs`). Written only when missing (`writeFile`) unless `--overwrite`; `README.md` is always rewritten.
   - `.agents/native_changes.md` (`agentContextNativeChangesTemplate`): the project's log of manual native changes (not what tools change on their own). Always `writeFile`, even with `--overwrite`, because its entries are the project's. It's in `toolOwnedAgentFiles` only so it isn't listed as a project rule; the README lists it itself.

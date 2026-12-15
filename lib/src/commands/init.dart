@@ -24,6 +24,7 @@ import '../functions/init/run_flutter_pub_get.dart';
 import '../functions/init/run_slang.dart';
 import '../functions/init/sort_pubspec_deps.dart';
 import '../functions/init/update_gitignore.dart';
+import '../functions/shared/add_clean_helper_dependency.dart';
 import '../functions/shared/ensure_pubspec.dart';
 import '../functions/shared/fvm_use.dart';
 import '../functions/shared/package_configs.dart';
@@ -49,7 +50,7 @@ Future<void> runInit({
   bool withTools = false,
   bool withAgentContext = false,
 }) async {
-  ensurePubspec();
+  ensurePubspec(requireDependency: false);
 
   final packageName = readPackageName();
   final utils = resolveUtilsPackage();
@@ -71,6 +72,7 @@ Future<void> runInit({
   stdout.writeln();
 
   await fvmUse();
+  addCleanHelperDependency();
   generateAnalysisOptions();
   runFlutterPubGet();
   createDirectories();

@@ -13,9 +13,9 @@ Run once, in a project fresh from `flutter create`. The network package and home
 
 ## Sequence
 
-`ensurePubspec()` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `<app>_router`, `<app>_theme` and `open_source_licenses` (`resolveOpenSourceLicensesPackage()`), all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
+`ensurePubspec(requireDependency: false)` runs first. `resolveUtilsPackage()`, `resolveLocalizationPackage()` and `resolveRouterPackage()` then give each package's name, import and `create` flag (defaults: `<app>_utils`, `<app>_localization`, `<app>_router`, `<app>_theme` and `open_source_licenses` (`resolveOpenSourceLicensesPackage()`), all created), and `resolveSlangSettings()` the slang settings. The rest is in `overview.md` → "`init` sequence". In brief:
 
-1. `fvmUse()` (skipped in a monorepo app), `generateAnalysisOptions()`, `runFlutterPubGet()`
+1. `fvmUse()` (skipped in a monorepo app), `addCleanHelperDependency()` (the workspace root, in a monorepo app, and the app), `generateAnalysisOptions()`, `runFlutterPubGet()`
 2. `createDirectories()`, `removeDefaultWidgetTest()` (deletes `test/widget_test.dart` only while it still references `MyApp()`), `generateFlutterGenFiles()`
 3. The packages with `create: true`: `generateCleanRouterPackage()`, `generateThemePackage()`, `generateLocalizationPackage()`, `generateUtilsPackage()`, `generateOpenSourceLicensesPackage()`, then `addPackagesWorkspace()` for those created — no `workspace:` key if none are
 4. The app: `generateCoreFiles()`, `createFeatureStructure()` for `home` (with `withDi`)
@@ -46,7 +46,7 @@ See `architecture.md` for the full tree. Key points:
 - **Network (via `addNetworkModule`):** see `add_network_module.md`; with `foundation.network.graphql`, `dio_graphql` and dev `dio_graphql_generator`
 - **App runtime:** `flutter_bloc`, `go_router`, `get_it`, `injectable`, `freezed_annotation`, `fpdart`, `package_info_plus`, `flutter_svg`, `json_annotation`, `logger`, `material_ui`, `flutter_localizations` (SDK)
 - **App dev:** `build_runner`, `injectable_generator`, `freezed`, `flutter_gen_runner`, `json_serializable`, `path` (architecture test)
-- **Not an app dependency:** the open-source licenses package — the app adds it itself, with `dart_pubspec_licenses` as a dev dependency
+- **Not an app dependency:** the open-source licenses package — the app adds it itself
 - **Open-source licenses package:** `freezed_annotation`, `material_ui`; dev `build_runner`, `freezed`, `flutter_lints`, `flutter_test`
 - **App workspace packages:** the router, localization, utils and theme packages — added with `flutter pub add` and no `--path`; pub resolves them from the workspace (the network package comes from `addNetworkModule`)
 - **Utils package:** `flutter_bloc`, `fpdart`, `get_it`, `injectable`, `logger`, `material_ui` (no workspace packages); dev `build_runner`, `injectable_generator`

@@ -13,6 +13,7 @@ import '../functions/init/run_flutter_pub_get.dart';
 import '../functions/init/run_slang.dart';
 import '../functions/init/sort_pubspec_deps.dart';
 import '../functions/shared/abort.dart';
+import '../functions/shared/add_clean_helper_dependency.dart';
 import '../functions/shared/write_analysis_options.dart';
 import '../functions/shared/write_package_analysis_options.dart';
 import '../templates/analysis_options_template.dart';
@@ -131,6 +132,8 @@ void createFoundation({String? dir}) {
     for (final name in packages) '$parentDir/$name',
   ]);
   addPackagesWorkspace([for (final name in packages) '$parentDir/$name']);
+  // After the workspace entries: pub can't resolve before the packages exist.
+  addCleanHelperDependency();
   runFlutterPubGet();
   if (present(localization.name)) {
     runSlang(localization.name, parentDir: parentDir);

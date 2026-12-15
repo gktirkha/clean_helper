@@ -13,6 +13,7 @@ clean-helper add-config
 
 - **Doesn't call `ensurePubspec()`**: the config belongs in the current directory's pubspec (the monorepo root in a monorepo), and `ensurePubspec()` would switch into an app first. It checks for `pubspec.yaml` itself and aborts without one.
 - `addConfigToPubspec()` (`functions/config/`) skips when `pubspec.yaml` has a top-level `clean-helper:` key; otherwise it appends `cleanHelperConfigTemplate(version: toolVersion, apps: findMonoRepoApps())` with `overwriteFile`.
+- `addCleanHelperDependency()` adds clean_helper to `./pubspec.yaml`'s dev dependencies if it's missing.
 - `findMonoRepoApps()` lists `apps/<name>` for each folder under `apps/` with a `pubspec.yaml`, sorted.
 
 ## Template (`clean_helper_config`)

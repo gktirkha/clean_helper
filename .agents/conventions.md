@@ -128,6 +128,7 @@ Resolution helpers turn config into decisions, so commands don't repeat the logi
 ## `ensurePubspec()` and `abort()`
 
 - `ensurePubspec()` is the first statement of every command, except those that work on the current directory (`add-config`, `add-melos-config`, `add-vscode-extensions`, `add-agent-context`, `create-foundation`, `list-mono-repo-apps`).
+- `ensurePubspec()` also requires clean_helper as a dev dependency, before `syncAppToolVersion()` so that a refused command changes nothing. `init` turns that off (`requireDependency: false`) and adds it after `fvmUse()`, so pub runs on the pinned Flutter version.
 - `abort(message)` returns `Never`: it prints `❌ message` to stderr and exits with code 1. Use it for unrecoverable input or config errors. Use `stderr.writeln('⚠️ …')` for warnings that shouldn't stop the command.
 
 ---

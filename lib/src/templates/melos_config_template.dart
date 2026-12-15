@@ -1,6 +1,8 @@
 /// [version] pins the clean_helper the bootstrap hook activates from pub.dev.
 /// Raw strings keep the shell syntax (`$(...)`, `$OSS_IGNORE`) intact.
-String melosConfigTemplate(String version) =>
+/// [licensesPackage] is the open-source licenses package: `generate_license`
+/// runs in the packages that depend on it.
+String melosConfigTemplate(String version, String licensesPackage) =>
     r'''
 melos:
   command:
@@ -59,7 +61,9 @@ melos:
         melos exec -c 1 -- "mkdir -p lib/generated/oss/ && dart pub global run dart_pubspec_licenses:generate -o lib/generated/oss/oss.dart -i $OSS_IGNORE"
       packageFilters:
         dependsOn:
-          - "dart_pubspec_licenses"
+          - "'''
+    '$licensesPackage"\n'
+    r'''
       description: Generate OSS license file for the main app
 
     localize:
